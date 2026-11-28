@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Room 2 Editorial</title>
+<!--
+  Template 2 "Editorial": bright paper, black ink, one red. Motion = kinetic type: rolling clock digits, words rising out of a mask,
+  rules drawing themselves, a running headline band and a turning round stamp.
+  Draws both the idle screen and the booking screen, query in common.js.
+  Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only. Font: Paperlogy (SIL OFL 1.1).
+-->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f2eee3; }
+body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f2eee3; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+#stage div, #stage span, #stage i { -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+.rule { position: absolute; background: #121212; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-animation: draw 1.2s cubic-bezier(.7,0,.2,1) both; animation: draw 1.2s cubic-bezier(.7,0,.2,1) both; }
+.rule.v { -webkit-animation-name: drawv; animation-name: drawv; }
+@-webkit-keyframes draw { from { -webkit-transform: scaleX(0); } to { -webkit-transform: scaleX(1); } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@-webkit-keyframes drawv { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } }
+@keyframes drawv { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.rise { opacity: 0; -webkit-animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
+.d1 { -webkit-animation-delay: .2s; animation-delay: .2s; } .d2 { -webkit-animation-delay: .45s; animation-delay: .45s; } .d3 { -webkit-animation-delay: .7s; animation-delay: .7s; }
+@-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(46px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: translateY(0); } }
+
+.kick { position: absolute; font-size: 28px; font-weight: 800; letter-spacing: 7px; white-space: nowrap; }
+.lab { position: absolute; font-size: 34px; font-weight: 800; color: #e4002b; white-space: nowrap; }
+.tagbox { position: absolute; background: #e4002b; color: #fff; font-weight: 800; white-space: nowrap; }
+.tagbox i { display: inline-block; width: 22px; height: 22px; background: #fff; margin-right: 20px; position: relative; top: -4px; -webkit-animation: blink 1.2s steps(1) infinite; animation: blink 1.2s steps(1) infinite; }
+@-webkit-keyframes blink { 50% { opacity: .15; } } @keyframes blink { 50% { opacity: .15; } }
+.st-soon .tagbox { background: #121212; } .st-done .tagbox { background: #8a867c; } .st-done .tagbox i { -webkit-animation: none; animation: none; }
+
+/* clock digits: the old one fades up and out, the new one comes up (no mask, so no glyph is ever cut) */
+.od { display: inline-block; white-space: nowrap; }
+.od .c { display: inline-block; position: relative; width: .66em; height: 1em; line-height: 1em; text-align: center; vertical-align: top; }
+.od .c.cn { width: .38em; }
+.od .c span { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.od .c span.in { -webkit-animation: digIn .34s cubic-bezier(.2,.9,.2,1) both; animation: digIn .34s cubic-bezier(.2,.9,.2,1) both; }
+.od .c span.out { -webkit-animation: digOut .34s ease-in both; animation: digOut .34s ease-in both; }
+@-webkit-keyframes digIn { from { opacity: 0; -webkit-transform: translateY(.28em); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes digIn { from { opacity: 0; transform: translateY(.28em); } to { opacity: 1; transform: translateY(0); } }
+@-webkit-keyframes digOut { from { opacity: 1; -webkit-transform: translateY(0); } to { opacity: 0; -webkit-transform: translateY(-.28em); } }
+@keyframes digOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-.28em); } }
+@-webkit-keyframes rollIn { from { -webkit-transform: translateY(100%); } to { -webkit-transform: translateY(0); } }
+@keyframes rollIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@-webkit-keyframes rollOut { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(-100%); } }
+@keyframes rollOut { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+
+/* running headline band */
+.band { position: absolute; left: 0; top: 910px; width: 1920px; height: 170px; background: #121212; overflow: hidden; }
+.band .run { position: absolute; left: 0; top: 0; height: 170px; line-height: 170px; white-space: nowrap; font-size: 104px; font-weight: 800; color: #f2eee3; letter-spacing: -2px; -webkit-animation: run 36s linear infinite; animation: run 36s linear infinite; }
+.band .run em { font-style: normal; color: transparent; -webkit-text-stroke: 2px #f2eee3; }
+.band .run s { text-decoration: none; color: #e4002b; margin: 0 44px; }
+@-webkit-keyframes run { from { -webkit-transform: translateX(0); } to { -webkit-transform: translateX(-50%); } }
+@keyframes run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.band .prog { position: absolute; left: 0; top: 0; width: 1920px; height: 14px; background: #e4002b; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; z-index: 2; }
+
+/* round stamp */
+.stamp { position: absolute; width: 300px; height: 300px; }
+.stamp svg { position: absolute; left: 0; top: 0; width: 300px; height: 300px; -webkit-animation: spin 28s linear infinite; animation: spin 28s linear infinite; }
+.stamp .core { position: absolute; left: 100px; top: 100px; width: 100px; height: 100px; border-radius: 50%; background: #e4002b; -webkit-animation: pulse 2s ease-in-out infinite; animation: pulse 2s ease-in-out infinite; }
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } } @keyframes spin { to { transform: rotate(360deg); } }
+@-webkit-keyframes pulse { 50% { -webkit-transform: scale(.72); } } @keyframes pulse { 50% { transform: scale(.72); } }
+
+/* idle */
+#v-idle .kick { left: 90px; top: 52px; } #v-idle .date { position: absolute; right: 90px; top: 44px; font-size: 38px; font-weight: 800; white-space: nowrap; }
+#v-idle .r1 { left: 90px; top: 112px; width: 1740px; height: 4px; }
+#v-idle .room { position: absolute; left: 84px; top: 132px; font-size: 140px; font-weight: 800; letter-spacing: -5px; line-height: 1.1; white-space: nowrap; }
+#v-idle .tagbox { left: 90px; top: 312px; font-size: 50px; padding: 12px 36px; }
+#v-idle .clock { position: absolute; left: 70px; top: 462px; font-size: 340px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+#v-idle .ss { position: absolute; left: 1126px; top: 494px; font-size: 120px; font-weight: 800; color: #e4002b; line-height: 1; }
+#v-idle .stamp { left: 1530px; top: 140px; }
+#v-idle .r2 { left: 1330px; top: 470px; width: 500px; height: 4px; -webkit-animation-delay: .3s; animation-delay: .3s; }
+#v-idle .lab { left: 1330px; top: 494px; }
+#v-idle .next { position: absolute; left: 1322px; top: 536px; font-size: 138px; font-weight: 800; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+#v-idle .nt { position: absolute; left: 1330px; top: 706px; width: 500px; height: 116px; overflow: hidden; font-size: 44px; font-weight: 800; line-height: 58px; word-break: keep-all; }
+#v-idle .left { position: absolute; left: 1330px; top: 834px; font-size: 40px; font-weight: 800; color: #e4002b; white-space: nowrap; }
+#v-idle .none { position: absolute; left: 1330px; top: 560px; width: 500px; font-size: 76px; font-weight: 800; line-height: 1.15; letter-spacing: -2px; word-break: keep-all; }
+#v-idle .foot { position: absolute; left: 90px; top: 846px; font-size: 34px; font-weight: 600; white-space: nowrap; }
+#v-idle .foot b { font-weight: 600; margin-left: 46px; color: #5c594f; }
+
+/* room */
+#v-room .room { position: absolute; left: 88px; top: 34px; font-size: 76px; font-weight: 800; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; }
+#v-room .clock { position: absolute; right: 90px; top: 28px; font-size: 96px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+#v-room .date { position: absolute; right: 420px; top: 64px; font-size: 34px; font-weight: 800; white-space: nowrap; }
+#v-room .r1 { left: 90px; top: 140px; width: 1740px; height: 4px; }
+#v-room .tagbox { left: 90px; top: 176px; font-size: 48px; padding: 10px 34px; }
+#v-room .remain { position: absolute; left: 90px; top: 188px; font-size: 44px; font-weight: 800; white-space: nowrap; }
+#v-room .tbox { position: absolute; left: 90px; top: 280px; width: 1740px; height: 380px; }
+#v-room .title { position: absolute; left: 0; top: 0; width: 1740px; font-weight: 800; line-height: 1.14; letter-spacing: -4px; word-break: keep-all; }
+#v-room .title .w { display: inline-block; overflow: hidden; vertical-align: top; padding-right: .26em; }
+#v-room .title .w span { display: inline-block; -webkit-animation: rollIn .9s cubic-bezier(.2,.9,.2,1) both; animation: rollIn .9s cubic-bezier(.2,.9,.2,1) both; }
+#v-room .r2 { left: 90px; top: 684px; width: 1740px; height: 3px; -webkit-animation-delay: .3s; animation-delay: .3s; }
+#v-room .l1 { left: 90px; top: 706px; } #v-room .when { position: absolute; left: 86px; top: 744px; font-size: 88px; font-weight: 800; letter-spacing: 0; line-height: 1.15; white-space: nowrap; }
+#v-room .r3 { left: 1130px; top: 706px; width: 3px; height: 150px; -webkit-animation-delay: .5s; animation-delay: .5s; }
+#v-room .l2 { left: 1170px; top: 706px; } #v-room .mgr { position: absolute; left: 1170px; top: 752px; width: 660px; height: 104px; overflow: hidden; font-size: 50px; font-weight: 800; line-height: 1.2; word-break: keep-all; }
+#v-room .nx { position: absolute; left: 90px; top: 858px; width: 1740px; font-size: 32px; font-weight: 600; color: #5c594f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="v-idle">
+    <div class="kick">ROOM GUIDE</div><div class="date" data-k="date"></div>
+    <div class="rule r1"></div>
+    <div class="room rise" data-k="room"></div>
+    <div class="tagbox rise d1"><i></i><span data-k="st"></span></div>
+    <div class="clock"><span class="od" data-k="clk"></span></div>
+    <div class="ss"><span class="od" data-k="ss"></span></div>
+    <div class="stamp rise d2"><svg viewBox="0 0 300 300"><defs><path id="cp" d="M150,150 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0"/></defs>
+      <text font-family="Paperlogy, sans-serif" font-weight="800" font-size="27" letter-spacing="5" fill="#121212"><textPath xlink:href="#cp" xmlns:xlink="http://www.w3.org/1999/xlink" textLength="716">KOREAN STANDARDS ASSOCIATION ·</textPath></text></svg><div class="core"></div></div>
+    <div class="rule r2"></div>
+    <div class="lab">다음 예약</div>
+    <div class="next" data-if="next" data-k="next"></div>
+    <div class="nt" data-if="next" data-k="nextTitle"></div>
+    <div class="left" data-if="next" data-k="left"></div>
+    <div class="none" data-ifnot="next">예정된 예약 없음</div>
+    <div class="foot"><span data-k="how"></span><b data-k="ask"></b></div>
+  </div>
+
+  <div id="v-room">
+    <div class="room rise" data-k="room"></div>
+    <div class="date" data-k="date"></div>
+    <div class="clock"><span class="od" data-k="clk"></span></div>
+    <div class="rule r1"></div>
+    <div class="tagbox rise d1" id="tag"><i></i><span data-k="st"></span></div>
+    <div class="remain" id="remain" data-k="remain"></div>
+    <div class="tbox"><div class="title" id="title"></div></div>
+    <div class="rule r2"></div>
+    <div class="lab l1">시간</div><div class="when" id="when" data-k="when"></div>
+    <div class="rule v r3"></div>
+    <div class="lab l2">담당</div><div class="mgr" data-k="mgrV"></div>
+    <div class="nx" data-k="nx"></div>
+  </div>
+
+  <div class="band"><div class="prog" id="prog" data-bar></div><div class="run" id="run"></div></div>
+</div>
+<script src="common.js?v=4"></script>
+<script>
+(function () {
+  var $ = Sig.$, esc = Sig.esc;
+  // rolling digits: the old character leaves upwards, the new one comes up from below
+  function roll(el, text) {
+    var i, cs = el.childNodes, c, sp, old;
+    if (cs.length !== text.length) {
+      el.innerHTML = '';
+      for (i = 0; i < text.length; i++) { c = document.createElement('span'); c.className = 'c' + (text.charAt(i) === ':' ? ' cn' : ''); c._ch = ''; el.appendChild(c); }
+      cs = el.childNodes;
+    }
+    for (i = 0; i < text.length; i++) {
+      c = cs[i]; if (c._ch === text.charAt(i)) continue;
+      old = c.lastChild; sp = document.createElement('span'); sp.innerHTML = esc(text.charAt(i));
+      if (old) { old.className = 'out'; sp.className = 'in'; (function (o, p) { setTimeout(function () { if (o.parentNode === p) p.removeChild(o); }, 420); })(old, c); }
+      c.appendChild(sp); c._ch = text.charAt(i);
+    }
+  }
+  function band(st, V) {
+    var one, n, s = '', i;
+    if (Sig.mode === 'room') one = esc(V.st) + '<s>/</s><em>' + esc(V.room) + '</em><s>/</s>' + esc(V.when) + '<s>/</s>';
+    else one = esc(V.st) + '<s>/</s><em>' + esc(V.room) + '</em><s>/</s>' + (V.next ? '다음 예약 ' + esc(V.next) : 'AVAILABLE NOW') + '<s>/</s>';
+    n = 4; for (i = 0; i < n * 2; i++) s += one;   // two equal halves, so -50% loops without a jump
+    $('run').innerHTML = s;
+  }
+  function title(t) {
+    var ws = String(t).split(/\s+/), h = '', i;
+    for (i = 0; i < ws.length; i++) h += '<span class="w"><span style="-webkit-animation-delay:' + (.25 + i * .12) + 's;animation-delay:' + (.25 + i * .12) + 's">' + esc(ws[i]) + '</span></span>';
+    $('title').innerHTML = h;
+  }
+  if (Sig.mode === 'idle') $('prog').style.display = 'none'; else title(Sig.P.x || '');
+  Sig.start({
+    set: function (el, k, v) {
+      if (el.className === 'od') { roll(el, v); return true; }
+      return false;
+    },
+    state: band,
+    layout: function () {
+      if (Sig.mode !== 'room') return;
+      var t = $('title'), fs = Sig.fitText(t, 380, 172, 70, 6);
+      t.style.top = Math.max(0, Math.round((380 - t.offsetHeight) / 2)) + 'px';
+      Sig.fitLine($('when'), 1000, 88, 44);
+      $('remain').style.left = (90 + $('tag').offsetWidth + 34) + 'px';
+    }
+  });
+})();
+</script>
+</body>
+</html>

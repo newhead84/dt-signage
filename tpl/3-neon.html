@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Room 3 Neon</title>
+<!--
+  Template 3 "Neon": night sign. Motion = a perspective grid floor running towards the viewer, neon tube flicker,
+  a short glitch on the clock, a light running along the frame and level bars while a booking is in progress.
+  Draws both the idle screen and the booking screen, query in common.js.
+  Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only (CSS 3D, no WebGL). Font: Paperlogy (SIL OFL 1.1).
+-->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #06050d; }
+body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+  background: -webkit-linear-gradient(top, #05040c 0%, #0d0a24 62%, #1b0b33 100%); background: linear-gradient(180deg, #05040c 0%, #0d0a24 62%, #1b0b33 100%); }
+#stage div, #stage span, #stage i { -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+/* stars */
+.star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #cfe9ff; -webkit-animation: tw 3s ease-in-out infinite; animation: tw 3s ease-in-out infinite; }
+@-webkit-keyframes tw { 50% { opacity: .15; } } @keyframes tw { 50% { opacity: .15; } }
+
+/* grid floor */
+.floor { position: absolute; left: 0; width: 1920px; overflow: hidden; -webkit-perspective: 520px; perspective: 520px; -webkit-perspective-origin: 50% 0; perspective-origin: 50% 0; }
+.floor .pl { position: absolute; left: -1040px; top: 0; width: 4000px; height: 1200px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; -webkit-transform: rotateX(74deg); transform: rotateX(74deg); overflow: hidden; }
+.floor .mv { position: absolute; left: 0; top: -100px; width: 4000px; height: 1400px;
+  background-image: -webkit-linear-gradient(top, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), -webkit-linear-gradient(left, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
+  background-image: linear-gradient(180deg, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), linear-gradient(90deg, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
+  -webkit-background-size: 100px 100px; background-size: 100px 100px;
+  -webkit-animation: floor 1.6s linear infinite; animation: floor 1.6s linear infinite; }
+@-webkit-keyframes floor { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(100px); } }
+@keyframes floor { from { transform: translateY(0); } to { transform: translateY(100px); } }
+.floor .fade { position: absolute; left: 0; top: 0; width: 1920px; height: 100%; background: -webkit-linear-gradient(top, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); background: linear-gradient(180deg, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); }
+.hz { position: absolute; left: 0; width: 1920px; height: 4px; background: -webkit-linear-gradient(left, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); background: linear-gradient(90deg, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); box-shadow: 0 0 30px 6px rgba(255,61,242,.55); }
+.m-idle .floor { top: 800px; height: 280px; } .m-idle .hz { top: 798px; }
+.m-room .floor { top: 890px; height: 190px; } .m-room .hz { top: 888px; }
+
+/* neon text */
+.pink { color: #fff; text-shadow: 0 0 14px #ff3df2, 0 0 44px rgba(255,61,242,.75); }
+.cyan { color: #e8fdff; text-shadow: 0 0 16px #29f0ff, 0 0 54px rgba(41,240,255,.7); }
+.sign { position: absolute; border: 4px solid #39ff9c; border-radius: 20px; color: #d6ffe9; font-weight: 800; white-space: nowrap; text-shadow: 0 0 16px #39ff9c;
+  box-shadow: 0 0 26px rgba(57,255,156,.65), inset 0 0 22px rgba(57,255,156,.4); -webkit-animation: flick 7s linear infinite; animation: flick 7s linear infinite; }
+@-webkit-keyframes flick { 0%, 61%, 63%, 65%, 68%, 100% { opacity: 1; } 62% { opacity: .35; } 66% { opacity: .55; } }
+@keyframes flick { 0%, 61%, 63%, 65%, 68%, 100% { opacity: 1; } 62% { opacity: .35; } 66% { opacity: .55; } }
+.st-soon .sign { border-color: #ffe14d; color: #fff8cf; text-shadow: 0 0 16px #ffe14d; box-shadow: 0 0 26px rgba(255,225,77,.65), inset 0 0 22px rgba(255,225,77,.4); }
+.st-done .sign { border-color: #8f8aa8; color: #d8d5e6; text-shadow: none; box-shadow: none; -webkit-animation: none; animation: none; }
+
+/* clock with a short glitch */
+.gl { position: absolute; white-space: nowrap; font-weight: 800; line-height: 1; }
+.gl .g { position: absolute; left: 0; top: 0; opacity: 0; text-shadow: none; }
+.gl .g1 { color: #ff3df2; -webkit-animation: g1 9s steps(1) infinite; animation: g1 9s steps(1) infinite; }
+.gl .g2 { color: #29f0ff; -webkit-animation: g2 9s steps(1) infinite; animation: g2 9s steps(1) infinite; }
+@-webkit-keyframes g1 { 0%, 90% { opacity: 0; } 91% { opacity: .9; -webkit-transform: translate(-14px, 6px); } 93% { opacity: .9; -webkit-transform: translate(10px, -4px); } 95%, 100% { opacity: 0; } }
+@keyframes g1 { 0%, 90% { opacity: 0; } 91% { opacity: .9; transform: translate(-14px, 6px); } 93% { opacity: .9; transform: translate(10px, -4px); } 95%, 100% { opacity: 0; } }
+@-webkit-keyframes g2 { 0%, 90% { opacity: 0; } 91% { opacity: .9; -webkit-transform: translate(14px, -6px); } 93% { opacity: .9; -webkit-transform: translate(-10px, 4px); } 95%, 100% { opacity: 0; } }
+@keyframes g2 { 0%, 90% { opacity: 0; } 91% { opacity: .9; transform: translate(14px, -6px); } 93% { opacity: .9; transform: translate(-10px, 4px); } 95%, 100% { opacity: 0; } }
+
+.rise { opacity: 0; -webkit-animation: rise .9s ease-out forwards; animation: rise .9s ease-out forwards; }
+.d1 { -webkit-animation-delay: .25s; animation-delay: .25s; } .d2 { -webkit-animation-delay: .5s; animation-delay: .5s; }
+@-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(36px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+
+.nbar { position: absolute; height: 12px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+.nbar i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-transform-origin: 0 0; transform-origin: 0 0; background: -webkit-linear-gradient(left, #29f0ff, #ff3df2); background: linear-gradient(90deg, #29f0ff, #ff3df2); -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
+
+/* idle */
+#v-idle .room { position: absolute; left: 100px; top: 52px; font-size: 104px; font-weight: 800; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; }
+#v-idle .sign { left: 100px; top: 204px; font-size: 56px; padding: 10px 46px; }
+#v-idle .gl { left: 90px; top: 356px; font-size: 266px; letter-spacing: 0; }
+#v-idle .ss { position: absolute; left: 964px; top: 362px; font-size: 110px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 18px rgba(255,225,77,.8); line-height: 1; }
+#v-idle .date { position: absolute; left: 100px; top: 672px; font-size: 64px; font-weight: 600; color: #dcdcff; white-space: nowrap; }
+#v-idle .card { position: absolute; left: 1180px; top: 204px; width: 640px; height: 530px; border: 3px solid #29f0ff; border-radius: 26px; background: rgba(8,6,26,.78); box-shadow: 0 0 34px rgba(41,240,255,.45), inset 0 0 30px rgba(41,240,255,.16); overflow: hidden; }
+#v-idle .card .chase { position: absolute; left: 0; top: 0; width: 220px; height: 5px; background: -webkit-linear-gradient(left, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); -webkit-animation: chase 3.4s linear infinite; animation: chase 3.4s linear infinite; }
+@-webkit-keyframes chase { from { -webkit-transform: translateX(-220px); } to { -webkit-transform: translateX(640px); } }
+@keyframes chase { from { transform: translateX(-220px); } to { transform: translateX(640px); } }
+#v-idle .card .lab { position: absolute; left: 54px; top: 44px; font-size: 46px; font-weight: 800; color: #29f0ff; text-shadow: 0 0 14px rgba(41,240,255,.8); }
+#v-idle .card .next { position: absolute; left: 50px; top: 106px; font-size: 150px; font-weight: 800; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+#v-idle .card .nt { position: absolute; left: 54px; top: 278px; width: 540px; height: 122px; overflow: hidden; font-size: 46px; font-weight: 600; line-height: 61px; word-break: keep-all; }
+#v-idle .card .left { position: absolute; left: 54px; top: 414px; font-size: 44px; font-weight: 800; color: #ffe14d; white-space: nowrap; }
+#v-idle .card .nbar { left: 54px; top: 484px; width: 532px; }
+#v-idle .card .none { position: absolute; left: 54px; top: 168px; width: 540px; font-size: 92px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; word-break: keep-all; }
+#v-idle .foot { position: absolute; left: 100px; right: 100px; top: 976px; font-size: 42px; font-weight: 800; color: #fff; text-shadow: 0 2px 10px #06050d, 0 0 26px #06050d; white-space: nowrap; }
+#v-idle .foot .r { position: absolute; right: 0; top: 0; }
+
+/* room */
+#v-room .room { position: absolute; left: 100px; top: 44px; font-size: 72px; font-weight: 800; letter-spacing: -1px; line-height: 1.2; white-space: nowrap; }
+#v-room .gl { right: 100px; top: 44px; font-size: 100px; letter-spacing: 0; }
+#v-room .gl .g { left: auto; right: 0; }
+#v-room .sign { left: 100px; top: 160px; font-size: 48px; padding: 8px 40px; }
+#v-room .eq { position: absolute; top: 172px; height: 64px; width: 150px; display: none; } .st-now #v-room .eq { display: block; }
+#v-room .eq i { position: absolute; bottom: 0; width: 14px; height: 64px; border-radius: 4px; background: #39ff9c; box-shadow: 0 0 12px rgba(57,255,156,.8); -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: eq 1s ease-in-out infinite alternate; animation: eq 1s ease-in-out infinite alternate; }
+@-webkit-keyframes eq { from { -webkit-transform: scaleY(.2); } to { -webkit-transform: scaleY(1); } }
+@keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+#v-room .remain { position: absolute; top: 176px; font-size: 44px; font-weight: 800; color: #ffe14d; white-space: nowrap; }
+#v-room .tbox { position: absolute; left: 100px; top: 276px; width: 1720px; height: 350px; }
+#v-room .title { position: absolute; left: 0; top: 0; width: 1720px; font-weight: 800; line-height: 1.16; letter-spacing: -3px; word-break: keep-all; text-shadow: 0 0 22px rgba(255,61,242,.6), 0 0 60px rgba(255,61,242,.35); }
+#v-room .ul { position: absolute; left: 100px; top: 652px; width: 1720px; height: 5px; border-radius: 3px; background: -webkit-linear-gradient(left, #29f0ff, #ff3df2); background: linear-gradient(90deg, #29f0ff, #ff3df2); box-shadow: 0 0 18px rgba(255,61,242,.7); overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-animation: draw 1.4s cubic-bezier(.7,0,.2,1) both; animation: draw 1.4s cubic-bezier(.7,0,.2,1) both; }
+#v-room .ul i { position: absolute; left: 0; top: 0; width: 260px; height: 5px; background: -webkit-linear-gradient(left, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); -webkit-animation: chase2 3s linear infinite; animation: chase2 3s linear infinite; }
+@-webkit-keyframes chase2 { from { -webkit-transform: translateX(-260px); } to { -webkit-transform: translateX(1720px); } }
+@keyframes chase2 { from { transform: translateX(-260px); } to { transform: translateX(1720px); } }
+@-webkit-keyframes draw { from { -webkit-transform: scaleX(0); } to { -webkit-transform: scaleX(1); } } @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+#v-room .when { position: absolute; left: 100px; top: 678px; font-size: 80px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 20px rgba(255,225,77,.55); letter-spacing: 0; line-height: 1.2; white-space: nowrap; }
+#v-room .mgr { position: absolute; left: 100px; top: 790px; font-size: 50px; font-weight: 600; color: #e6e6ff; white-space: nowrap; }
+#v-room .nx { position: absolute; right: 100px; top: 800px; max-width: 800px; font-size: 36px; font-weight: 600; color: #c9c8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-room .nbar { left: 100px; top: 1010px; width: 1720px; height: 16px; border-radius: 8px; background: rgba(6,5,13,.85); border: 1px solid rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="sky"></div>
+  <div class="floor"><div class="pl"><div class="mv"></div></div><div class="fade"></div></div><div class="hz"></div>
+
+  <div id="v-idle">
+    <div class="room pink rise" data-k="room"></div>
+    <div class="sign rise d1" data-k="st"></div>
+    <div class="gl cyan"><span data-k="clk"></span><span class="g g1" data-k="clk"></span><span class="g g2" data-k="clk"></span></div>
+    <div class="ss" data-k="ss"></div>
+    <div class="date" data-k="date"></div>
+    <div class="card rise d2"><i class="chase"></i>
+      <div class="lab">다음 예약</div>
+      <div class="next cyan" data-if="next" data-k="next"></div>
+      <div class="nt" data-if="next" data-k="nextTitle"></div>
+      <div class="left" data-if="next" data-k="left"></div>
+      <div class="nbar" data-if="next"><i data-bar></i></div>
+      <div class="none" data-ifnot="next">예정된 예약 없음</div>
+    </div>
+    <div class="foot"><span data-k="how"></span><span class="r" data-k="ask"></span></div>
+  </div>
+
+  <div id="v-room">
+    <div class="room pink rise" data-k="room"></div>
+    <div class="gl cyan"><span data-k="clk"></span><span class="g g1" data-k="clk"></span><span class="g g2" data-k="clk"></span></div>
+    <div class="sign rise d1" id="sign" data-k="st"></div>
+    <div class="eq" id="eq"><i style="left:0"></i><i style="left:24px;-webkit-animation-delay:-.3s;animation-delay:-.3s"></i><i style="left:48px;-webkit-animation-delay:-.7s;animation-delay:-.7s"></i><i style="left:72px;-webkit-animation-delay:-.15s;animation-delay:-.15s"></i><i style="left:96px;-webkit-animation-delay:-.55s;animation-delay:-.55s"></i><i style="left:120px;-webkit-animation-delay:-.9s;animation-delay:-.9s"></i></div>
+    <div class="remain" id="remain" data-k="remain"></div>
+    <div class="tbox rise d1"><div class="title" id="title" data-k="title"></div></div>
+    <div class="ul"><i></i></div>
+    <div class="when" id="when" data-k="when"></div>
+    <div class="mgr" data-k="mgr"></div>
+    <div class="nx" data-k="nx"></div>
+    <div class="nbar"><i data-bar></i></div>
+  </div>
+</div>
+<script src="common.js?v=4"></script>
+<script>
+(function () {
+  var $ = Sig.$, sky = $('sky'), k, d;
+  for (k = 0; k < 26; k++) {
+    d = document.createElement('i'); d.className = 'star';
+    d.style.left = ((k * 149) % 1900 + 10) + 'px'; d.style.top = ((k * 97) % 760 + 10) + 'px';
+    d.style.webkitAnimationDelay = (-(k * .37) % 3) + 's'; d.style.animationDelay = (-(k * .37) % 3) + 's';
+    if (k % 5 === 0) { d.style.width = '6px'; d.style.height = '6px'; }
+    sky.appendChild(d);
+  }
+  function place() {
+    if (Sig.mode !== 'room') return;
+    var x = 100 + $('sign').offsetWidth + 36;
+    $('eq').style.left = x + 'px';
+    $('remain').style.left = (x + ($('stage').className.indexOf('st-now') >= 0 ? 180 : 0)) + 'px';
+  }
+  Sig.start({
+    state: function () { setTimeout(place, 0); },
+    layout: function () {
+      if (Sig.mode !== 'room') return;
+      var t = $('title'); Sig.fitText(t, 350, 150, 64, 6);
+      t.style.top = Math.max(0, Math.round((350 - t.offsetHeight) / 2)) + 'px';
+      Sig.fitLine($('when'), 1720, 80, 44);
+      place();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Room 5 Blocks</title>
+<!--
+  Template 5 "Blocks": flat colour fields (blue, yellow, red-orange, black, cream) and simple shapes.
+  Motion = blocks sliding into place, shapes turning a quarter at a time, a bouncing disc with the seconds, level bars.
+  Draws both the idle screen and the booking screen, query in common.js.
+  Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only. Font: Paperlogy (SIL OFL 1.1).
+-->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141414; }
+body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #141414; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+#stage div, #stage span, #stage i { -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+.blk { position: absolute; overflow: hidden; }
+.blue { background: #1d3fd0; color: #fff; } .yel { background: #ffc928; } .red { background: #ff5a36; } .blk.black { background: #141414; color: #f6f0e2; } .cream { background: #f6f0e2; }
+.fl { -webkit-animation: fl .9s cubic-bezier(.2,.9,.2,1) both; animation: fl .9s cubic-bezier(.2,.9,.2,1) both; }
+.fr { -webkit-animation: fr .9s cubic-bezier(.2,.9,.2,1) both; animation: fr .9s cubic-bezier(.2,.9,.2,1) both; }
+.ft { -webkit-animation: ft .9s cubic-bezier(.2,.9,.2,1) both; animation: ft .9s cubic-bezier(.2,.9,.2,1) both; }
+.fb { -webkit-animation: fb .9s cubic-bezier(.2,.9,.2,1) both; animation: fb .9s cubic-bezier(.2,.9,.2,1) both; }
+.d1 { -webkit-animation-delay: .12s; animation-delay: .12s; } .d2 { -webkit-animation-delay: .24s; animation-delay: .24s; } .d3 { -webkit-animation-delay: .36s; animation-delay: .36s; } .d4 { -webkit-animation-delay: .48s; animation-delay: .48s; }
+@-webkit-keyframes fl { from { -webkit-transform: translateX(-100%); } to { -webkit-transform: translateX(0); } } @keyframes fl { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@-webkit-keyframes fr { from { -webkit-transform: translateX(100%); } to { -webkit-transform: translateX(0); } } @keyframes fr { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@-webkit-keyframes ft { from { -webkit-transform: translateY(-100%); } to { -webkit-transform: translateY(0); } } @keyframes ft { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@-webkit-keyframes fb { from { -webkit-transform: translateY(100%); } to { -webkit-transform: translateY(0); } } @keyframes fb { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* shapes */
+.q { position: absolute; -webkit-animation: q4 10s cubic-bezier(.7,0,.2,1) infinite; animation: q4 10s cubic-bezier(.7,0,.2,1) infinite; }
+@-webkit-keyframes q4 { 0%, 15% { -webkit-transform: rotate(0); } 25%, 40% { -webkit-transform: rotate(90deg); } 50%, 65% { -webkit-transform: rotate(180deg); } 75%, 90% { -webkit-transform: rotate(270deg); } 100% { -webkit-transform: rotate(360deg); } }
+@keyframes q4 { 0%, 15% { transform: rotate(0); } 25%, 40% { transform: rotate(90deg); } 50%, 65% { transform: rotate(180deg); } 75%, 90% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+.bars { position: absolute; }
+.bars i { position: absolute; bottom: 0; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: lv 1.6s cubic-bezier(.6,0,.3,1) infinite alternate; animation: lv 1.6s cubic-bezier(.6,0,.3,1) infinite alternate; }
+@-webkit-keyframes lv { from { -webkit-transform: scaleY(.25); } to { -webkit-transform: scaleY(1); } } @keyframes lv { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.ball { position: absolute; border-radius: 50%; -webkit-animation: hop 1s cubic-bezier(.5,0,.5,1) infinite alternate; animation: hop 1s cubic-bezier(.5,0,.5,1) infinite alternate; }
+@-webkit-keyframes hop { from { -webkit-transform: translateY(0) scale(1.06,.94); } to { -webkit-transform: translateY(-46px) scale(1,1); } }
+@keyframes hop { from { transform: translateY(0) scale(1.06,.94); } to { transform: translateY(-46px) scale(1,1); } }
+.dotp { position: absolute; border-radius: 50%; background: #141414; }
+.dotp:after { content: ''; position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; border-radius: 50%; border: 6px solid #141414; -webkit-animation: ping 1.6s ease-out infinite; animation: ping 1.6s ease-out infinite; }
+@-webkit-keyframes ping { from { opacity: .9; -webkit-transform: scale(.55); } to { opacity: 0; -webkit-transform: scale(1.5); } } @keyframes ping { from { opacity: .9; transform: scale(.55); } to { opacity: 0; transform: scale(1.5); } }
+.pop { display: inline-block; -webkit-animation: pop .5s cubic-bezier(.2,1.6,.4,1); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@-webkit-keyframes pop { from { -webkit-transform: scale(.7); } to { -webkit-transform: scale(1); } } @keyframes pop { from { transform: scale(.7); } to { transform: scale(1); } }
+.lab { position: absolute; font-size: 40px; font-weight: 800; white-space: nowrap; }
+
+/* idle */
+#v-idle .A { left: 0; top: 0; width: 1180px; height: 1080px; }
+#v-idle .A .room { position: absolute; left: 80px; top: 60px; font-size: 108px; font-weight: 800; letter-spacing: -3px; line-height: 1.2; white-space: nowrap; }
+#v-idle .A .clock { position: absolute; left: 66px; top: 262px; font-size: 330px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+#v-idle .A .date { position: absolute; left: 80px; top: 640px; font-size: 68px; font-weight: 800; color: #ffc928; white-space: nowrap; }
+#v-idle .A .q { left: 80px; top: 800px; width: 200px; height: 200px; border-radius: 200px 0 0 0; background: #ffc928; }
+#v-idle .A .bars { left: 340px; top: 800px; width: 250px; height: 200px; }
+#v-idle .A .bars i { width: 38px; height: 200px; background: #ff5a36; }
+#v-idle .A .ball { left: 880px; top: 790px; width: 220px; height: 220px; background: #f6f0e2; color: #141414; text-align: center; line-height: 220px; font-size: 116px; font-weight: 800; letter-spacing: -2px; }
+#v-idle .A .tri { position: absolute; left: 650px; top: 800px; width: 0; height: 0; border-left: 100px solid transparent; border-right: 100px solid transparent; border-bottom: 200px solid #141414; -webkit-animation: q4 10s cubic-bezier(.7,0,.2,1) -5s infinite; animation: q4 10s cubic-bezier(.7,0,.2,1) -5s infinite; }
+#v-idle .B { left: 1180px; top: 0; width: 740px; height: 330px; }
+#v-idle .B .st { position: absolute; left: 56px; top: 46px; width: 520px; font-size: 104px; font-weight: 800; line-height: 1.14; letter-spacing: -3px; }
+#v-idle .B .dotp { right: 70px; top: 70px; width: 64px; height: 64px; }
+#v-idle .C { left: 1180px; top: 330px; width: 740px; height: 510px; }
+#v-idle .C .lab { left: 56px; top: 40px; font-size: 46px; }
+#v-idle .C .next { position: absolute; left: 50px; top: 92px; font-size: 180px; font-weight: 800; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+#v-idle .C .nt { position: absolute; left: 56px; top: 292px; width: 630px; height: 120px; overflow: hidden; font-size: 46px; font-weight: 800; line-height: 60px; word-break: keep-all; }
+#v-idle .C .left { position: absolute; left: 56px; top: 420px; font-size: 44px; font-weight: 800; color: #f6f0e2; background: #141414; padding: 4px 22px; white-space: nowrap; }
+#v-idle .C .none { position: absolute; left: 56px; top: 130px; width: 630px; font-size: 100px; font-weight: 800; line-height: 1.16; letter-spacing: -3px; word-break: keep-all; }
+#v-idle .D { left: 1180px; top: 840px; width: 740px; height: 240px; }
+#v-idle .D div { position: absolute; left: 56px; font-size: 36px; font-weight: 600; white-space: nowrap; }
+#v-idle .D .q { left: auto; right: 0; top: 40px; width: 200px; height: 200px; border-radius: 200px 0 0 0; background: #ff5a36; -webkit-transform-origin: 100% 100%; transform-origin: 100% 100%; -webkit-animation-delay: -2.5s; animation-delay: -2.5s; }
+#v-idle .prog { position: absolute; left: 1180px; top: 824px; width: 740px; height: 16px; background: #141414; }
+#v-idle .prog i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #f6f0e2; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
+
+/* room */
+#v-room .A { left: 0; top: 0; width: 1300px; height: 180px; }
+#v-room .A .room { position: absolute; left: 80px; top: 0; line-height: 180px; font-size: 88px; font-weight: 800; letter-spacing: -2px; white-space: nowrap; }
+#v-room .B { left: 1300px; top: 0; width: 620px; height: 180px; }
+#v-room .B .clock { position: absolute; left: 44px; top: 0; line-height: 180px; font-size: 118px; font-weight: 800; letter-spacing: 0; white-space: nowrap; }
+#v-room .B .ball { right: 34px; top: 66px; width: 96px; height: 96px; background: #141414; color: #ffc928; text-align: center; line-height: 96px; font-size: 50px; font-weight: 800; -webkit-animation-name: hop2; animation-name: hop2; }
+@-webkit-keyframes hop2 { from { -webkit-transform: translateY(0) scale(1.06,.94); } to { -webkit-transform: translateY(-34px) scale(1,1); } } @keyframes hop2 { from { transform: translateY(0) scale(1.06,.94); } to { transform: translateY(-34px) scale(1,1); } }
+#v-room .M { left: 0; top: 180px; width: 1920px; height: 600px; }
+#v-room .tag { position: absolute; left: 80px; top: 34px; font-size: 48px; font-weight: 800; color: #fff; background: #12924a; padding: 8px 34px; white-space: nowrap; }
+.st-soon #v-room .tag { background: #1d3fd0; } .st-done #v-room .tag { background: #7d7a72; }
+#v-room .remain { position: absolute; top: 42px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+#v-room .tbox { position: absolute; left: 80px; top: 130px; width: 1760px; height: 440px; }
+#v-room .title { position: absolute; left: 0; top: 0; width: 1760px; font-weight: 800; line-height: 1.14; letter-spacing: -4px; word-break: keep-all; }
+#v-room .prog { position: absolute; left: 0; top: 780px; width: 1920px; height: 20px; background: #d6cdb8; }
+#v-room .prog i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #141414; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
+#v-room .C { left: 0; top: 800px; width: 1100px; height: 280px; }
+#v-room .C .lab { left: 80px; top: 24px; color: #ffc928; }
+#v-room .C .when { position: absolute; left: 78px; top: 74px; font-size: 100px; font-weight: 800; letter-spacing: 0; line-height: 1.16; white-space: nowrap; }
+#v-room .C.nonx .lab { top: 46px; } #v-room .C.nonx .when { top: 100px; }
+#v-room .C.two .lab { top: 20px; } #v-room .C.two .when { top: 68px; }
+#v-room .C .nx { position: absolute; left: 80px; top: 216px; width: 960px; font-size: 36px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-room .D { left: 1100px; top: 800px; width: 560px; height: 280px; }
+#v-room .D .lab { left: 44px; top: 24px; }
+#v-room .D .mg { position: absolute; left: 44px; top: 78px; width: 490px; }
+#v-room .D .mg div { font-size: 48px; font-weight: 600; line-height: 1.25; word-break: break-all; max-height: 110px; overflow: hidden; }
+#v-room .D .mg div + div { font-size: 78px; font-weight: 800; letter-spacing: -1px; white-space: nowrap; }
+#v-room .E { left: 1660px; top: 800px; width: 260px; height: 280px; }
+#v-room .E .q { left: 30px; top: 40px; width: 200px; height: 200px; border-radius: 200px 0 0 0; background: #141414; }
+#v-room .E .bars { left: 30px; top: 58px; width: 200px; height: 200px; display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="v-idle">
+    <div class="blk blue A fl">
+      <div class="room" data-k="room"></div>
+      <div class="clock" data-k="clk"></div>
+      <div class="date" data-k="date"></div>
+      <div class="q"></div>
+      <div class="bars"><i style="left:0"></i><i style="left:53px;-webkit-animation-delay:-.4s;animation-delay:-.4s"></i><i style="left:106px;-webkit-animation-delay:-.9s;animation-delay:-.9s"></i><i style="left:159px;-webkit-animation-delay:-.2s;animation-delay:-.2s"></i><i style="left:212px;-webkit-animation-delay:-1.2s;animation-delay:-1.2s"></i></div>
+      <div class="tri"></div>
+      <div class="ball"><span data-k="ss"></span></div>
+    </div>
+    <div class="blk yel B ft d1"><div class="st" data-k="st"></div><i class="dotp"></i></div>
+    <div class="blk red C fr d2">
+      <div class="lab">다음 예약</div>
+      <div class="next" data-if="next" data-k="next"></div>
+      <div class="nt" data-if="next" data-k="nextTitle"></div>
+      <div class="left" data-if="next" data-k="left"></div>
+      <div class="none" data-ifnot="next">예정된 예약 없음</div>
+    </div>
+    <div class="blk black D fb d3"><div style="top:56px" data-k="how"></div><div style="top:122px" data-k="ask"></div><i class="q"></i></div>
+    <div class="prog" data-if="next"><i data-bar></i></div>
+  </div>
+
+  <div id="v-room">
+    <div class="blk black A fl"><div class="room" data-k="room"></div></div>
+    <div class="blk yel B fr d1"><div class="clock" data-k="clk"></div><div class="ball"><span data-k="ss"></span></div></div>
+    <div class="blk cream M ft d2">
+      <div class="tag" id="tag" data-k="st"></div><div class="remain" id="remain" data-k="remain"></div>
+      <div class="tbox"><div class="title" id="title" data-k="title"></div></div>
+    </div>
+    <div class="blk blue C fl d3" id="cblk"><div class="lab">시간</div><div class="when" id="when" data-k="when"></div><div class="nx" data-k="nx"></div></div>
+    <div class="blk red D fb d3"><div class="lab">담당</div><div class="mg" data-k="mgrV"></div></div>
+    <div class="blk yel E fr d4"><i class="q"></i></div>
+    <div class="prog"><i data-bar></i></div>
+  </div>
+</div>
+<script src="common.js?v=4"></script>
+<script>
+(function () {
+  var $ = Sig.$, esc = Sig.esc, TWO = /~\s*\d+\/\d+/.test(Sig.P.d || '');   // a period over several days: two lines
+  function place() { if (Sig.mode === 'room') $('remain').style.left = (80 + $('tag').offsetWidth + 34) + 'px'; }
+  Sig.start({
+    set: function (el, k, v) {
+      if (k === 'mgrV') { var p = String(v).split('/'); el.innerHTML = p.length > 1 ? '<div>' + esc(p.slice(0, -1).join('/')) + '</div><div>' + esc(p[p.length - 1]) + '</div>' : '<div></div><div>' + esc(v) + '</div>'; return true; }
+      if (k === 'st' && Sig.mode === 'idle') { el.innerHTML = esc(v).replace(' ', '<br>'); return true; }
+      if (k === 'clk') { el.innerHTML = '<span class="pop">' + Sig.tm(v) + '</span>'; return true; }
+      if (k === 'when' && TWO) { var p = String(v).split(/\s*~\s*/); el.innerHTML = Sig.tm(p[0] + ' ~') + '<br>' + Sig.tm(p.slice(1).join(' ~ ')); return true; }
+      return false;
+    },
+    state: function () { setTimeout(place, 0); },
+    layout: function () {
+      if (Sig.mode !== 'room') return;
+      var t = $('title'), nx = !!Sig.V.nx; Sig.fitText(t, 440, 176, 70, 6);
+      t.style.top = Math.max(0, Math.round((440 - t.offsetHeight) / 2)) + 'px';
+      $('cblk').className = 'blk blue C fl d3' + (nx ? '' : ' nonx') + (TWO ? ' two' : '');
+      Sig.fitLine($('when'), 960, TWO ? (nx ? 60 : 82) : 100, 40);
+      place();
+    }
+  });
+})();
+</script>
+</body>
+</html>

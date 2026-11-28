@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Lobby 1 Line</title>
+<!-- 1F lobby screen in the look of template 1 "Line": welcome, clock, and today's rooms as stations on a vertical route line.
+     Data and rules in lobby-common.js. Old Android WebView: ES5, transform/opacity animations only. Font: Paperlogy (SIL OFL 1.1). -->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #eef2f6; }
+body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; overflow: hidden; background: #eef2f6; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+#stage div, #stage span, #stage i { -webkit-box-sizing: border-box; box-sizing: border-box; }
+.rise { opacity: 0; -webkit-animation: rise .8s cubic-bezier(.2,.8,.2,1) forwards; animation: rise .8s cubic-bezier(.2,.8,.2,1) forwards; }
+.d1 { -webkit-animation-delay: .2s; animation-delay: .2s; } .d2 { -webkit-animation-delay: .45s; animation-delay: .45s; } .d3 { -webkit-animation-delay: .7s; animation-delay: .7s; }
+@-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(34px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: translateY(0); } }
+@-webkit-keyframes pop { from { opacity: 0; -webkit-transform: scale(0); } to { opacity: 1; -webkit-transform: scale(1); } } @keyframes pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@-webkit-keyframes ping { from { opacity: .9; -webkit-transform: scale(.55); } to { opacity: 0; -webkit-transform: scale(1.7); } } @keyframes ping { from { opacity: .9; transform: scale(.55); } to { opacity: 0; transform: scale(1.7); } }
+
+.bul { position: absolute; left: 90px; top: 92px; width: 72px; height: 72px; border-radius: 50%; border: 16px solid #f26a1b; background: #fff; -webkit-animation: pop .6s cubic-bezier(.2,1.5,.4,1) both; animation: pop .6s cubic-bezier(.2,1.5,.4,1) both; }
+.h1 { position: absolute; left: 190px; top: 70px; font-size: 96px; font-weight: 800; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; }
+.h2 { position: absolute; left: 90px; top: 200px; font-size: 96px; font-weight: 600; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; color: #2c384d; }
+.clock { position: absolute; left: 82px; top: 440px; font-size: 236px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.ss { position: absolute; top: 458px; font-size: 90px; font-weight: 800; line-height: 1; color: #c8440a; }
+.date { position: absolute; left: 90px; top: 730px; font-size: 62px; font-weight: 600; color: #445066; white-space: nowrap; }
+
+/* welcome text: letters come in one by one, then a small wave runs through them now and then; a train runs on the line under it */
+.ch { display: inline-block; white-space: pre; -webkit-animation: chIn .7s cubic-bezier(.2,1.3,.4,1) both, wave 6s ease-in-out infinite; animation: chIn .7s cubic-bezier(.2,1.3,.4,1) both, wave 6s ease-in-out infinite; }
+@-webkit-keyframes chIn { from { opacity: 0; -webkit-transform: translateY(70px) rotate(8deg); } to { opacity: 1; -webkit-transform: translateY(0) rotate(0); } }
+@keyframes chIn { from { opacity: 0; transform: translateY(70px) rotate(8deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+@-webkit-keyframes wave { 0%, 8%, 100% { -webkit-transform: translateY(0); } 4% { -webkit-transform: translateY(-16px); } }
+@keyframes wave { 0%, 8%, 100% { transform: translateY(0); } 4% { transform: translateY(-16px); } }
+.hl { position: absolute; left: 90px; top: 336px; width: 820px; height: 14px; border-radius: 7px; background: #f8cdb0; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-animation: drawx 1.2s cubic-bezier(.7,0,.2,1) .9s both; animation: drawx 1.2s cubic-bezier(.7,0,.2,1) .9s both; }
+@-webkit-keyframes drawx { from { -webkit-transform: scaleX(0); } to { -webkit-transform: scaleX(1); } } @keyframes drawx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hl i { position: absolute; left: 0; top: 0; width: 240px; height: 14px; border-radius: 7px; background: #f26a1b; -webkit-animation: train 3.6s cubic-bezier(.6,0,.4,1) 2s infinite; animation: train 3.6s cubic-bezier(.6,0,.4,1) 2s infinite; -webkit-transform: translateX(-260px); transform: translateX(-260px); }
+@-webkit-keyframes train { from { -webkit-transform: translateX(-260px); } to { -webkit-transform: translateX(840px); } } @keyframes train { from { transform: translateX(-260px); } to { transform: translateX(840px); } }
+
+/* background: a pale route map with trains running on it, stations pulsing, a slowly turning dashed ring */
+.bgm { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; overflow: hidden; }
+.bgm .ln { position: absolute; height: 16px; border-radius: 8px; background: #dfe6ef; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; }
+.bgm .ln i { position: absolute; top: -9px; width: 110px; height: 34px; border-radius: 17px; opacity: .6; -webkit-animation: go 11s linear infinite; animation: go 11s linear infinite; }
+@-webkit-keyframes go { from { -webkit-transform: translateX(-140px); } to { -webkit-transform: translateX(2500px); } } @keyframes go { from { transform: translateX(-140px); } to { transform: translateX(2500px); } }
+@-webkit-keyframes back { from { -webkit-transform: translateX(2500px); } to { -webkit-transform: translateX(-140px); } } @keyframes back { from { transform: translateX(2500px); } to { transform: translateX(-140px); } }
+.bgm .st { position: absolute; width: 54px; height: 54px; border-radius: 50%; border: 12px solid #d3dce8; background: #eef2f6; -webkit-animation: beat 4s ease-in-out infinite; animation: beat 4s ease-in-out infinite; }
+@-webkit-keyframes beat { 0%, 100% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.35); } } @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+.bgm .ring { position: absolute; left: -260px; top: 520px; width: 760px; height: 760px; border-radius: 50%; border: 8px dashed #d3dce8; -webkit-animation: spin 70s linear infinite; animation: spin 70s linear infinite; }
+.bgm .ring.b { left: 1500px; top: -420px; width: 900px; height: 900px; -webkit-animation-duration: 95s; animation-duration: 95s; -webkit-animation-direction: reverse; animation-direction: reverse; }
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } } @keyframes spin { to { transform: rotate(360deg); } }
+
+/* vertical route line with the rooms as stations */
+.logo { position: absolute; left: 92px; top: 858px; width: 430px; height: auto; }
+.cap { position: absolute; left: 1090px; top: 70px; font-size: 46px; font-weight: 800; color: #c8440a; }
+.vl { position: absolute; left: 1008px; top: 96px; width: 18px; height: 800px; border-radius: 9px; background: #f8cdb0; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-animation: drawv 1.3s cubic-bezier(.7,0,.2,1) .2s both; animation: drawv 1.3s cubic-bezier(.7,0,.2,1) .2s both; }
+@-webkit-keyframes drawv { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } } @keyframes drawv { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.vl .sk { position: absolute; left: 0; top: -60px; width: 18px; bottom: -60px; -webkit-transform: skewY(-32deg); transform: skewY(-32deg); }
+.vl .fs { position: absolute; left: 0; top: -48px; width: 18px; bottom: 0; background: -webkit-repeating-linear-gradient(top, rgba(242,106,27,.75) 0px, rgba(242,106,27,.75) 16px, rgba(242,106,27,0) 16px, rgba(242,106,27,0) 48px); background: repeating-linear-gradient(180deg, rgba(242,106,27,.75) 0px, rgba(242,106,27,.75) 16px, rgba(242,106,27,0) 16px, rgba(242,106,27,0) 48px);
+  -webkit-animation: flow 1.2s linear infinite; animation: flow 1.2s linear infinite; }
+@-webkit-keyframes flow { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(48px); } } @keyframes flow { from { transform: translateY(0); } to { transform: translateY(48px); } }
+#cards { position: absolute; left: 1090px; top: 160px; width: 750px; }
+.rc { position: relative; height: 370px; }
+.rc .dot { position: absolute; left: -101px; top: 6px; width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 13px solid #f26a1b; -webkit-animation: pop .6s cubic-bezier(.2,1.5,.4,1) .9s both; animation: pop .6s cubic-bezier(.2,1.5,.4,1) .9s both; }
+.rc.st-now .dot { background: #0f1b2d; border-color: #fff; box-shadow: 0 0 0 6px #0f1b2d; }
+.rc.st-now .dot:after { content: ''; position: absolute; left: -31px; top: -31px; width: 92px; height: 92px; border-radius: 50%; border: 5px solid #0f1b2d; -webkit-animation: ping 1.8s ease-out infinite; animation: ping 1.8s ease-out infinite; }
+.rc.empty .dot { border-color: #9aa6b8; }
+.rc .lb { font-size: 42px; font-weight: 800; color: #445066; line-height: 68px; white-space: nowrap; }
+.rc .pl { position: absolute; right: 0; top: 8px; font-size: 34px; font-weight: 800; border-radius: 40px; padding: 6px 28px; color: #fff; background: #66728a; }
+.rc.st-now .pl { background: #0c8f52; } .rc.st-soon .pl { background: #c8440a; }
+.rc .tt { font-size: 60px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; max-height: 144px; overflow: hidden; word-break: keep-all; margin-top: 6px; }
+.rc .tm { font-size: 54px; font-weight: 800; color: #c8440a; line-height: 1.3; white-space: nowrap; margin-top: 4px; }
+.rc .nx { font-size: 34px; font-weight: 600; color: #445066; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc .nx b { color: #0f1b2d; font-weight: 800; margin-right: 14px; }
+.rc.empty .tt { font-size: 50px; font-weight: 600; color: #66728a; letter-spacing: -1px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bgm">
+    <div class="ring"></div><div class="ring b"></div>
+    <div class="ln" style="left:-60px;top:690px;width:2500px;-webkit-transform:rotate(-9deg);transform:rotate(-9deg)"><i style="background:#f6c7a6"></i><i style="background:#f6c7a6;-webkit-animation-delay:-5.5s;animation-delay:-5.5s"></i></div>
+    <div class="ln" style="left:-60px;top:430px;width:2500px;-webkit-transform:rotate(11deg);transform:rotate(11deg)"><i style="background:#bfe3d0;-webkit-animation-name:back;animation-name:back;-webkit-animation-duration:14s;animation-duration:14s"></i><i style="background:#bfe3d0;-webkit-animation-name:back;animation-name:back;-webkit-animation-duration:14s;animation-duration:14s;-webkit-animation-delay:-7s;animation-delay:-7s"></i></div>
+    <div class="ln" style="left:420px;top:-40px;width:2500px;-webkit-transform:rotate(58deg);transform:rotate(58deg)"><i style="background:#c9d3e2;-webkit-animation-duration:16s;animation-duration:16s;-webkit-animation-delay:-3s;animation-delay:-3s"></i></div>
+    <div class="st" style="left:742px;top:548px"></div><div class="st" style="left:500px;top:590px;-webkit-animation-delay:-1.3s;animation-delay:-1.3s"></div><div class="st" style="left:1560px;top:700px;-webkit-animation-delay:-2.6s;animation-delay:-2.6s"></div>
+  </div>
+  <img class="logo rise d3" src="../img/slogan_black.png" alt="">
+  <div class="bul"></div>
+  <div class="h1" id="h1">한국표준협회</div><div class="h2" id="h2">방문을 환영합니다</div>
+  <div class="hl"><i></i></div>
+  <div class="clock rise d2" id="clock" data-k="clk"></div><div class="ss" id="ss" data-k="ss"></div>
+  <div class="date rise d3" data-k="dateK"></div>
+  <div class="cap rise d1">오늘의 일정</div>
+  <div class="vl"><div class="sk"><i class="fs"></i></div></div>
+  <div id="cards" class="rise d2"></div>
+</div>
+<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script>
+<script>
+(function () {
+  function place() { Lobby.$('ss').style.left = (82 + Lobby.$('clock').offsetWidth + 30) + 'px'; }
+  function split(id, d0) {   // one span per letter, each with its own delay (entrance, then the wave)
+    var el = Lobby.$(id), t = el.innerHTML, h = '', i, d;
+    for (i = 0; i < t.length; i++) { d = d0 + i * 0.07; h += '<span class="ch" style="-webkit-animation-delay:' + d.toFixed(2) + 's,' + (d + 2.4).toFixed(2) + 's;animation-delay:' + d.toFixed(2) + 's,' + (d + 2.4).toFixed(2) + 's">' + t.charAt(i) + '</span>'; }
+    el.innerHTML = h;
+  }
+  split('h1', 0.15); split('h2', 0.6);
+  Lobby.start({});
+  place(); setTimeout(place, 700); setTimeout(place, 2500);
+})();
+</script>
+</body>
+</html>
