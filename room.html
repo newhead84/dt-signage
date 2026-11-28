@@ -137,7 +137,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   fit(); window.onresize = fit;
 
   var offset = 0;
-  function nowKst() { var d = new Date(new Date().getTime() + offset + 9 * 3600000); if (demo && AT) d.setUTCHours(+AT[1], +AT[2]); return d; }
+  function nowKst() { var d = new Date(new Date().getTime() + offset + 9 * 3600000); if (AT) d.setUTCHours(+AT[1], +AT[2]); return d; }
   function sync() {
     try {
       var x = new XMLHttpRequest(), t0 = new Date().getTime();
