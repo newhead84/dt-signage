@@ -17,18 +17,18 @@
 @font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
-#stage { position: absolute; left: 0; top: 0; width: 960px; height: 980px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; position: relative; }
 
 /* ---------- background: aurora light, turning light beams, glowing rings, rising sparks ---------- */
-.bg { position: absolute; left: 0; top: 0; width: 960px; height: 980px; overflow: hidden;
+.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; overflow: hidden;
   background: -webkit-linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); background: linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); }
 .au { position: absolute; border-radius: 50%; }
-.a1 { width: 1100px; height: 800px; left: -420px; top: -360px; background: -webkit-radial-gradient(center, ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%); background: radial-gradient(ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%);
+.a1 { width: 1500px; height: 900px; left: -400px; top: -380px; background: -webkit-radial-gradient(center, ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%); background: radial-gradient(ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%);
   -webkit-animation: au1 18s ease-in-out infinite alternate; animation: au1 18s ease-in-out infinite alternate; }
-.a2 { width: 1100px; height: 900px; right: -520px; top: -160px; background: -webkit-radial-gradient(center, ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%); background: radial-gradient(ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%);
+.a2 { width: 1600px; height: 1000px; right: -500px; top: -200px; background: -webkit-radial-gradient(center, ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%); background: radial-gradient(ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%);
   -webkit-animation: au2 22s ease-in-out infinite alternate; animation: au2 22s ease-in-out infinite alternate; }
-.a3 { width: 1200px; height: 800px; left: -100px; bottom: -480px; background: -webkit-radial-gradient(center, ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%); background: radial-gradient(ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%);
+.a3 { width: 1700px; height: 900px; left: 200px; bottom: -520px; background: -webkit-radial-gradient(center, ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%); background: radial-gradient(ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%);
   -webkit-animation: au3 26s ease-in-out infinite alternate; animation: au3 26s ease-in-out infinite alternate; }
 .a4 { width: 800px; height: 600px; left: -300px; bottom: -260px; background: -webkit-radial-gradient(center, ellipse, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 65%); background: radial-gradient(ellipse, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 65%);
   -webkit-animation: au4 20s ease-in-out infinite alternate; animation: au4 20s ease-in-out infinite alternate; }
@@ -42,13 +42,13 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 @keyframes au4 { from { transform: translate(0,0) scale(1); } to { transform: translate(500px,-200px) scale(1.4); } }
 
 /* light beams, slowly turning */
-.beams { position: absolute; left: -1600px; top: -1500px; width: 2600px; height: 2600px; opacity: .55;
+.beams { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; opacity: .55;
   background: -webkit-repeating-linear-gradient(left, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.07) 160px, rgba(255,255,255,0) 200px);
   background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.07) 160px, rgba(255,255,255,0) 200px);
   -webkit-animation: spin 90s linear infinite; animation: spin 90s linear infinite; }
 
 /* glowing rings drifting and turning */
-.rg { position: absolute; border-radius: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; border: 3px solid transparent; }
+.rg { display: none; position: absolute; border-radius: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; border: 3px solid transparent; }
 .g1 { width: 460px; height: 460px; left: 650px; top: 40px; border-top-color: rgba(255,194,51,.9); border-right-color: rgba(255,79,139,.6);
   -webkit-animation: spin 14s linear infinite; animation: spin 14s linear infinite; }
 .g2 { width: 640px; height: 640px; left: 560px; top: -50px; border-width: 2px; border-bottom-color: rgba(0,209,255,.7); border-left-color: rgba(106,92,255,.6);
@@ -78,45 +78,54 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ---------- layout: a 960 x 980 stage (1F multivision right area), scaled to the window ---------- */
-.logo { position: absolute; right: 44px; top: 40px; width: 340px; height: auto; }
-.clock { position: absolute; left: 60px; top: 104px; font-weight: 800; line-height: 1; white-space: nowrap; }
-.clock .hm { font-size: 160px; letter-spacing: -4px; }
-.clock .col { display: inline-block; margin: 0 14px 0 6px; position: relative; top: -10px; font-size: 160px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
-.clock .ss { display: inline-block; font-size: 84px; color: #ffc233; margin-left: 28px; letter-spacing: -2px; }
+.logo { position: absolute; right: 64px; top: 46px; width: 380px; height: auto; }
+.clock { position: absolute; left: 100px; top: 150px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.clock .hm { font-size: 200px; letter-spacing: -4px; }
+.clock .col { display: inline-block; margin: 0 14px 0 6px; position: relative; top: -10px; font-size: 200px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
+.clock .ss { display: inline-block; font-size: 100px; color: #ffc233; margin-left: 28px; letter-spacing: -2px; }
 .clock .ss.tick { -webkit-animation: tick .45s ease-out; animation: tick .45s ease-out; }
 @-webkit-keyframes blink { 50% { opacity: .35; } }
 @keyframes blink { 50% { opacity: .35; } }
 @-webkit-keyframes tick { from { opacity: .2; -webkit-transform: translateY(-20px); } to { opacity: 1; -webkit-transform: translateY(0); } }
 @keyframes tick { from { opacity: .2; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-.date { position: absolute; left: 64px; top: 282px; font-size: 48px; font-weight: 600; color: #f2f2f2; }
-.hello { position: absolute; left: 64px; top: 360px; font-size: 50px; font-weight: 600; color: #c9c3ff; line-height: 1.3; }
-.hello b { color: #fff; font-weight: 800; }
+.date { position: absolute; left: 106px; top: 385px; font-size: 60px; font-weight: 600; color: #f2f2f2; }
+.hello { position: absolute; left: 104px; top: 520px; font-size: 92px; font-weight: 600; color: #d6d0ff; line-height: 1.22; letter-spacing: -2px; white-space: nowrap; opacity: 0; -webkit-transition: opacity .9s; transition: opacity .9s; }
+/* welcome text: white, a soft champagne-gold light band passes over it now and then */
+.hello .t { color: #ffffff; background: -webkit-linear-gradient(left, #ffffff 0%, #ffffff 43%, #f6e2b0 47%, #ffcf6a 50%, #f6e2b0 53%, #ffffff 57%, #ffffff 100%); background: linear-gradient(100deg, #ffffff 0%, #ffffff 43%, #f6e2b0 47%, #ffcf6a 50%, #f6e2b0 53%, #ffffff 57%, #ffffff 100%);
+  background-size: 300% 100%; background-position: 120% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-animation: sheen 7s ease-in-out infinite; animation: sheen 7s ease-in-out infinite; }
+.hello #h1 { font-weight: 800; display: block; }
+.hello #h2 { font-weight: 600; display: inline-block; }
+@-webkit-keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+@keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+#pt { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; pointer-events: none; }
+#stage { -webkit-transition: opacity .8s; transition: opacity .8s; }
 
-.today { position: absolute; left: 48px; right: 48px; top: 515px; }
-.card { position: relative; background: rgba(12,10,30,.6); border: 2px solid rgba(255,255,255,.16); border-radius: 26px; padding: 22px 32px 24px 42px; margin-bottom: 20px; overflow: hidden; }
+.today { position: absolute; left: 1000px; width: 830px; top: 270px; }
+.card { position: relative; background: rgba(12,10,32,.78); border: 2px solid rgba(255,255,255,.16); border-radius: 26px; padding: 22px 32px 24px 42px; margin-bottom: 20px; overflow: hidden; }
 .card:before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
   background: -webkit-linear-gradient(top, #ffc233, #ff4f8b, #6a5cff); background: linear-gradient(180deg, #ffc233, #ff4f8b, #6a5cff); }
 .card .where { font-size: 34px; font-weight: 600; color: #c4c8d4; white-space: nowrap; }
 .card .where em { font-style: normal; color: #ffc233; margin-left: 18px; }
 .card .pill { position: absolute; right: 28px; top: 20px; font-size: 30px; font-weight: 800; border-radius: 36px; padding: 4px 24px; }
 .pill.now { background: #3ddc84; color: #04150b; } .pill.soon { background: #ffc233; color: #1c1300; } .pill.none { background: rgba(255,255,255,.16); color: #d0d4db; }
-.card .what { font-size: 42px; font-weight: 800; line-height: 1.22; margin-top: 6px; max-height: 103px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; }
+.card .what { font-size: 46px; font-weight: 800; line-height: 1.22; margin-top: 6px; max-height: 113px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; }
 .card .then { font-size: 30px; color: #c4c8d4; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .then b { color: #fff; font-weight: 600; margin-right: 12px; }
 .card.empty .what { color: #9aa0ad; font-weight: 600; font-size: 40px; }</style>
 </head>
 <body>
-<div id="stage"><div class="bg" id="bg"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="au a4"></div><div class="beams"></div>
-  <div class="rg g2"></div><div class="rg g1"></div><div class="rg g3"></div><div class="rg g4"></div><div class="sweep"></div></div>
+<div id="stage"><div class="bg" id="bg"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="au a4"></div>
+  <div class="rg g2"></div><div class="rg g1"></div><div class="rg g3"></div><div class="rg g4"></div><div id="globe" style="position:absolute;left:1080px;top:150px;width:690px;height:690px;opacity:.55"></div></div>
 
 <img class="logo in d1" src="img/slogan.png" alt="">
 <div class="clock in d1"><span class="hm" id="hh">--</span><span class="col">:</span><span class="hm" id="mm">--</span><span class="ss" id="ss">--</span></div>
 <div class="date in d2" id="date"></div>
-<div class="hello in d3"><b>한국표준협회</b><br>방문을 환영합니다</div>
+<div class="hello" id="hello"><div id="h1" class="t">한국표준협회</div><span id="h2" class="t">방문을 환영합니다</span></div><canvas id="pt" width="10" height="10"></canvas>
 
 <div class="today in d2"><div id="cards"></div></div></div>
 
-<script>
+<script src="globe.js"></script><script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -130,7 +139,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     for (k = 0; k < 26; k++) {
       var d = document.createElement('i'), sz = 4 + (k * 7) % 9, c = cols[k % cols.length], dur = 9 + (k * 13) % 11;
       d.className = 'sp';
-      d.style.left = ((k * 73) % 920 + 20) + 'px'; d.style.width = sz + 'px'; d.style.height = sz + 'px';
+      d.style.left = ((k * 73) % 1880 + 20) + 'px'; d.style.width = sz + 'px'; d.style.height = sz + 'px';
       d.style.background = 'rgba(' + c + ',.95)'; d.style.boxShadow = '0 0 ' + (sz * 3) + 'px rgba(' + c + ',.9)';
       d.style.webkitAnimationDuration = dur + 's'; d.style.animationDuration = dur + 's';
       d.style.webkitAnimationDelay = (-(k * 1.7) % dur) + 's'; d.style.animationDelay = (-(k * 1.7) % dur) + 's';
@@ -201,13 +210,132 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 
   function fit() {
     var w = window.innerWidth || document.documentElement.clientWidth || 960, h = window.innerHeight || document.documentElement.clientHeight || 980;
-    var k = Math.min(w / 960, h / 980), st = $('stage'), t = 'translate(' + Math.round((w - 960 * k) / 2) + 'px,' + Math.round((h - 980 * k) / 2) + 'px) scale(' + k + ')';
+    var st = $('stage'), t = 'scale(' + (w / 1920).toFixed(4) + ',' + (h / 980).toFixed(4) + ')';   // fill the area: the 1F wall stretches the device picture 2x wide, so a 960-wide area shows as 1920
     st.style.webkitTransform = t; st.style.transform = t;
   }
-  fit(); window.onresize = fit;
+  fit(); window.onresize = fit; Globe($('globe'), 690);   // in the background, faint
   sync(); setInterval(sync, 10 * 60 * 1000);
   load(); setInterval(load, 5 * 60 * 1000);
   tick(); setInterval(tick, 250);
+})();
+</script>
+<script>
+// Welcome text: sized so its 2nd line ends where the clock's seconds end. Glowing particles drift in from the whole
+// screen along curved paths, shrink and settle into the letters while the text fades in under them; before the item
+// ends the letters turn back into particles that scatter over the whole screen. The picture fades in / out at the
+// start / end (dur = seconds this page is on screen, default 20). Repeats if the page stays up longer.
+// Canvas at half resolution stretched over the stage: soft particles, and 4x less drawing for old devices.
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var m = /[?&]dur=(\d+)/.exec(location.search), DUR = m ? +m[1] : 20;
+  var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  var hello = $('hello'), cv = $('pt'), ctx = cv.getContext ? cv.getContext('2d') : null, st = $('stage');
+  var SW = 1920, SH = 980, Q = 0.5, P = [], LH = 0, mode = '', t0 = 0, SPR = [];
+  var COLS = ['255,255,255', '255,207,106', '246,226,176', '127,232,255'];   // white, gold, champagne, a little cyan
+  function now() { return new Date().getTime(); }
+  function ease(k) { return k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 3); }
+  function size() {
+    var clk = document.querySelector('.clock'), target = clk.offsetLeft + clk.offsetWidth - hello.offsetLeft;
+    hello.style.fontSize = '100px';
+    var fs = Math.max(60, Math.min(170, Math.round(100 * target / Math.max(1, $('h2').offsetWidth))));
+    hello.style.fontSize = fs + 'px'; LH = Math.round(fs * 1.22); hello.style.lineHeight = LH + 'px';
+    return fs;
+  }
+  function sprites() {   // soft round glow per colour
+    for (var i = 0; i < COLS.length; i++) {
+      var c = document.createElement('canvas'); c.width = c.height = 32;
+      var g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(' + COLS[i] + ',.95)'); gr.addColorStop(1, 'rgba(' + COLS[i] + ',0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 32, 32); SPR.push(c);
+    }
+  }
+  function sample(fs) {   // text pixels -> particle targets (stage coordinates)
+    var ox = hello.offsetLeft, oy = hello.offsetTop, w = $('h2').offsetWidth + 40, h = LH * 2 + 20;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.textBaseline = 'middle';
+    g.font = '800 ' + fs + 'px Paperlogy'; g.fillText($('h1').innerHTML, 0, LH / 2);
+    g.font = '600 ' + fs + 'px Paperlogy'; g.fillText($('h2').innerHTML, 0, LH * 1.5);
+    var d = g.getImageData(0, 0, w, h).data, step = 6, x, y;
+    P = [];
+    for (y = 0; y < h; y += step) for (x = 0; x < w; x += step) {
+      if (d[(y * w + x) * 4 + 3] > 140) {
+        var r = Math.random();
+        P.push({ tx: ox + x, ty: oy + y, c: r < 0.5 ? 0 : r < 0.82 ? 1 : r < 0.94 ? 2 : 3, sx: 0, sy: 0, cx: 0, cy: 0, dl: 0, vx: 0, vy: 0, s: 0, tw: Math.random() * 6.28 });
+      }
+    }
+  }
+  function frame(fn) {
+    ctx.clearRect(0, 0, SW * Q, SH * Q);
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i], r = fn(p); if (!r || r[2] <= 0.01) continue;
+      var s = r[3] * Q;
+      ctx.globalAlpha = r[2] > 1 ? 1 : r[2];
+      ctx.drawImage(SPR[p.c], r[0] * Q - s / 2, r[1] * Q - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function enter() {
+    mode = 'in'; t0 = now(); hello.style.opacity = 0;
+    var cxm = SW * 0.25, cym = SH * 0.65;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      p.sx = Math.random() * SW * 1.1 - SW * 0.05; p.sy = Math.random() * SH * 1.1 - SH * 0.05;   // anywhere on the screen
+      var mx = (p.sx + p.tx) / 2, my = (p.sy + p.ty) / 2, dx = p.tx - p.sx, dy = p.ty - p.sy;
+      p.cx = mx - dy * 0.35; p.cy = my + dx * 0.35;                                               // curved (swirling) path
+      p.dl = Math.random() * 0.6; p.s = 10 + Math.random() * 14;
+    }
+    raf(stepIn);
+  }
+  function stepIn() {
+    if (mode !== 'in') return;
+    var t = (now() - t0) / 1000;
+    if (t > 1.7 && hello.style.opacity !== '1') hello.style.opacity = 1;      // letters fade in under the particles
+    frame(function (p) {
+      var k = ease((t - p.dl) / 1.9), u = 1 - k;
+      var x = u * u * p.sx + 2 * u * k * p.cx + k * k * p.tx, y = u * u * p.sy + 2 * u * k * p.cy + k * k * p.ty;
+      var a = Math.min(1, (t - p.dl) * 1.4) * (t < 2.3 ? 1 : Math.max(0, 1 - (t - 2.3) / 0.9));   // fade away once the text is there
+      return [x, y, a * (0.55 + 0.45 * Math.sin(t * 7 + p.tw)), p.s * (1 - k * 0.72)];
+    });
+    if (t > 3.3) { ctx.clearRect(0, 0, SW * Q, SH * Q); mode = 'hold'; return; }
+    raf(stepIn);
+  }
+  function exit() {
+    mode = 'out'; t0 = now();
+    var cx = hello.offsetLeft + hello.offsetWidth * 0.4, cy = hello.offsetTop + LH;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i], dx = p.tx - cx, dy = p.ty - cy, dd = Math.sqrt(dx * dx + dy * dy) + 1, sp = 220 + Math.random() * 520;
+      p.vx = dx / dd * sp + 120 + Math.random() * 160; p.vy = dy / dd * sp - 140 - Math.random() * 160;   // out over the screen, drifting up-right
+      p.dl = (p.tx - hello.offsetLeft) / hello.offsetWidth * 0.5 + Math.random() * 0.3; p.s = 5 + Math.random() * 6;
+    }
+    hello.style.opacity = 0;
+    raf(stepOut);
+  }
+  function stepOut() {
+    if (mode !== 'out') return;
+    var t = (now() - t0) / 1000;
+    frame(function (p) {
+      var k = t - p.dl, a = Math.min(1, t * 3);
+      if (k <= 0) return [p.tx, p.ty, a, p.s * 0.5];
+      var q = ease(k / 2.2);
+      return [p.tx + p.vx * q * 2.2 + Math.sin(k * 4 + p.tw) * 14, p.ty + p.vy * q * 2.2 + Math.cos(k * 3 + p.tw) * 10, a * Math.max(0, 1 - k / 2.0), p.s * (0.5 + k * 0.9)];
+    });
+    if (t > 2.8) { ctx.clearRect(0, 0, SW * Q, SH * Q); mode = ''; return; }
+    raf(stepOut);
+  }
+  function cycle() {
+    st.style.opacity = 1;
+    if (ctx) enter(); else hello.style.opacity = 1;
+    setTimeout(function () { if (ctx) exit(); }, Math.max(5, DUR - 3) * 1000);
+    setTimeout(function () { st.style.opacity = 0; }, Math.max(6, DUR - 0.8) * 1000);
+    setTimeout(cycle, DUR * 1000);
+  }
+  function start() {
+    var fs = size();
+    if (ctx) { try { cv.width = SW * Q; cv.height = SH * Q; sprites(); sample(fs); } catch (e) { ctx = null; } }
+    cycle();
+  }
+  st.style.opacity = 0;
+  setTimeout(function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else setTimeout(start, 900); }, 150);
 })();
 </script>
 </body>

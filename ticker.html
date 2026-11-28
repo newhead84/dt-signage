@@ -34,19 +34,26 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
 </style>
 </head>
 <body>
+<div id="wrap" style="position:absolute;left:0;top:0;height:100%;-webkit-transform-origin:0 0;transform-origin:0 0">
 <div class="band"></div>
 <div class="tag" id="tag"><div id="tagIn">TODAY<br>NEWS</div></div>
 <div class="view" id="view"><div class="run" id="run"></div></div>
+</div>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var DEMO = /[?&]demo=1/.test(location.search), SPEED = 140;   // px per second at a 100px band
+  // sx: horizontal squeeze for walls that stretch the picture (1F: two screens show the 1920 picture 3840 wide -> sx=0.5)
+  // sp: speed in px per second as seen on the screen (default 100)
+  function num(n, d) { var m = new RegExp('[?&]' + n + '=([0-9.]+)').exec(location.search); return m ? parseFloat(m[1]) : d; }
+  var DEMO = /[?&]demo=1/.test(location.search), SX = num('sx', 1), SPEED = num('sp', 100);
   var news = [], sig = '', H = 0, styleEl = null;
 
   // all sizes from the band height; line-height = band height so every glyph shares one baseline
   function layout() {
     H = window.innerHeight || document.documentElement.clientHeight || 100;
+    var W = window.innerWidth || document.documentElement.clientWidth || 1920, wr = $('wrap');
+    wr.style.width = Math.round(W / SX) + 'px'; wr.style.webkitTransform = 'scaleX(' + SX + ')'; wr.style.transform = 'scaleX(' + SX + ')';
     var fs = Math.round(H * 0.46), tag = $('tag'), run = $('run'), view = $('view');
     var tf = Math.round(H * 0.3), ti = $('tagIn');   // two short lines: TODAY / NEWS
     tag.style.fontSize = tf + 'px'; ti.style.lineHeight = Math.round(tf * 1.05) + 'px'; ti.style.paddingTop = Math.round((H - tf * 2.1) / 2) + 'px'; tag.style.padding = '0 ' + Math.round(H * 0.28) + 'px';
@@ -56,7 +63,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
   function build() {
     var html = '', k;
     for (k = 0; k < news.length; k++) {
-      html += '<span>' + esc(news[k].t) + '</span><span class="src">&nbsp;&nbsp;' + esc(news[k].src) + (news[k].at ? ' ' + esc(news[k].at) : '') + '</span>' +
+      html += '<span>' + esc(news[k].t) + '</span>' +
               '<span class="dot"></span>';
     }
     var run = $('run');
