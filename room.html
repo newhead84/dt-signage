@@ -128,6 +128,8 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     var t = $('title'), box = t.parentNode, fs = 150;
     t.style.fontSize = fs + 'px';
     while (fs > 64 && t.offsetHeight > box.offsetHeight) { fs -= 6; t.style.fontSize = fs + 'px'; }
+    // centred in the box, so a one-line title does not sit low next to the date
+    t.style.bottom = 'auto'; t.style.top = Math.max(0, Math.round((box.offsetHeight - t.offsetHeight) / 2)) + 'px';
   })();
   function fit() {
     var w = window.innerWidth || 1920, h = window.innerHeight || 1080, k = Math.min(w / 1920, h / 1080), st = $('stage');
