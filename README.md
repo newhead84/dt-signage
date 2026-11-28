@@ -7,4 +7,4 @@ Idle screen for meeting / lecture room displays (TVZone "Web page" item), shown 
 - Written for old Android WebView (ES5, CSS 3D transforms, no WebGL).
 - No booking titles or names are put here: the page only gets a room label and a time.
 
-Font: Paperlogy, licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Font: Paperlogy (Copyright © 2024 PT&), SIL Open Font License 1.1, full text in `fonts/OFL.txt`.
