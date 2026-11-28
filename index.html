@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1920,height=1080,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DT Center</title>
 <!--
   Idle screen for DT center room displays (TVZone 'Web page' item), shown when the room has no reservation.
@@ -15,7 +15,9 @@
 @font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('fonts/Paperlogy-4Regular.ttf') format('truetype'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
-html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; }
+html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0e1015; }
+body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; position: relative; }
 
 /* ---------- moving background ---------- */
@@ -156,6 +158,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 </style>
 </head>
 <body>
+<div id="stage">
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="sweep"></div>
   <div class="orb"><div class="glow"></div><div class="tilt"><div class="spin" id="sphere"></div><div class="spin spin2" id="orbits"></div></div></div></div>
 
@@ -173,6 +176,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 </div>
 <div class="foot in d4"><span id="how"></span><span class="r">문의: 회원홍보자산실</span></div>
 
+</div>
 <script>
 (function () {
   function q(name) {
@@ -205,7 +209,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     $('next').innerHTML = esc(next) + '<em>부터</em>';
     nextMin = parseInt(next.split(':')[0], 10) * 60 + parseInt(next.split(':')[1], 10);
   } else {
-    $('next').innerHTML = '남은 예약 없음'; $('next').className = 'val small';
+    $('next').innerHTML = '예정된 예약 없음'; $('next').className = 'val small';
     $('bar').style.display = 'none';
   }
   $('how').innerHTML = src === 'crs' ? '예약: 강의실 예약관리 시스템' : '예약: 그룹웨어 공용설비예약';
@@ -243,6 +247,9 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
       b.style.webkitTransform = 'scaleX(' + f + ')'; b.style.transform = 'scaleX(' + f + ')';
     }
   }
+  // 1920 x 1080 page scaled to the window (some devices draw web pages at another size)
+  function fit() { var w = window.innerWidth || 1920, h = window.innerHeight || 1080, k = Math.min(w / 1920, h / 1080), t = 'translate(' + Math.round((w - 1920 * k) / 2) + 'px,' + Math.round((h - 1080 * k) / 2) + 'px) scale(' + k + ')'; var st = document.getElementById('stage'); st.style.webkitTransform = t; st.style.transform = t; }
+  fit(); window.onresize = fit;
   sync(); setInterval(sync, 10 * 60 * 1000);
   tick(); setInterval(tick, 250);
 })();
