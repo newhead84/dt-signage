@@ -2,106 +2,119 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1920,height=1080,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DT Center Lobby</title>
 <!--
-  Lobby idle screen (1F multivision, right area): Korea time, today's bookings of the lecture room 1-2 and the
-  international conference rooms, and economic news headlines.
-  Data: data/lobby.json on the same server (written by dt-run.ps1 on this PC, not kept in git). ?demo=1 shows sample data.
-  Time is Korea time from the web server's clock (HTTP Date header), not the device clock.
-  Written for old Android WebView (ES5, -webkit- prefixes, transform/opacity animations only).
+  Lobby idle screen (1F multivision, right area): Korea time and today's bookings (lecture room 1-2, international
+  conference room). News runs in the separate bottom band (ticker.html).
+  Data: data/lobby.json on the same server (written by dt-run.ps1 on this PC, not kept in git).
+  ?demo=1 shows sample data (&at=HH:mm fixes the time). Time is Korea time from the server's clock (HTTP Date header).
+  Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only (no WebGL, no filters).
   Font: Paperlogy (SIL Open Font License 1.1).
 -->
 <style>
 @font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('fonts/Paperlogy-4Regular.ttf') format('truetype'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
-html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; }
-body { background: #0e1015; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; position: relative; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+#stage { position: absolute; left: 0; top: 0; width: 960px; height: 980px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; position: relative; }
 
-/* ---------- moving background (same family as the room idle screen) ---------- */
-.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
-  background: -webkit-linear-gradient(135deg, #0b0d12 0%, #1b1f27 60%, #111419 100%); background: linear-gradient(135deg, #0b0d12 0%, #1b1f27 60%, #111419 100%); }
-.blob { position: absolute; border-radius: 50%; }
-.b1 { width: 900px; height: 900px; left: -300px; top: -320px; background: -webkit-radial-gradient(center, circle, rgba(255,184,0,.26) 0%, rgba(255,184,0,0) 70%); background: radial-gradient(circle, rgba(255,184,0,.26) 0%, rgba(255,184,0,0) 70%);
-  -webkit-animation: drift1 26s ease-in-out infinite alternate; animation: drift1 26s ease-in-out infinite alternate; }
-.b2 { width: 1000px; height: 1000px; right: -320px; bottom: -480px; background: -webkit-radial-gradient(center, circle, rgba(255,120,40,.18) 0%, rgba(255,120,40,0) 70%); background: radial-gradient(circle, rgba(255,120,40,.18) 0%, rgba(255,120,40,0) 70%);
-  -webkit-animation: drift2 32s ease-in-out infinite alternate; animation: drift2 32s ease-in-out infinite alternate; }
-.sweep { position: absolute; top: -200px; left: -600px; width: 260px; height: 1500px; background: -webkit-linear-gradient(left, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0));
-  -webkit-transform: rotate(18deg); transform: rotate(18deg); -webkit-animation: sweep 16s ease-in-out infinite; animation: sweep 16s ease-in-out infinite; }
-@-webkit-keyframes drift1 { from { -webkit-transform: translate(0,0); } to { -webkit-transform: translate(260px,160px); } }
-@keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(260px,160px); } }
-@-webkit-keyframes drift2 { from { -webkit-transform: translate(0,0); } to { -webkit-transform: translate(-300px,-140px); } }
-@keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-300px,-140px); } }
-@-webkit-keyframes sweep { 0% { -webkit-transform: translateX(0) rotate(18deg); } 60%, 100% { -webkit-transform: translateX(3200px) rotate(18deg); } }
-@keyframes sweep { 0% { transform: translateX(0) rotate(18deg); } 60%, 100% { transform: translateX(3200px) rotate(18deg); } }
-.orb { position: absolute; left: -170px; top: 330px; width: 760px; height: 760px; -webkit-perspective: 1800px; perspective: 1800px; opacity: .8; }
-.orb .tilt, .orb .spin { position: absolute; left: 0; top: 0; width: 760px; height: 760px; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
-.orb .tilt { -webkit-transform: rotateX(-20deg) rotateZ(14deg); transform: rotateX(-20deg) rotateZ(14deg); }
-.orb .spin { -webkit-animation: orb 48s linear infinite; animation: orb 48s linear infinite; }
-.orb .spin2 { -webkit-animation: orb2 30s linear infinite; animation: orb2 30s linear infinite; }
-.orb i { position: absolute; left: 0; top: 0; width: 760px; height: 760px; border-radius: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; border: 2px solid rgba(255,255,255,.12); }
-.orb i.hot { border-color: rgba(255,194,51,.45); }
-.orb i.orbit { border-width: 3px; border-color: rgba(255,194,51,0); border-top-color: rgba(255,194,51,.8); border-right-color: rgba(255,194,51,.3); }
-@-webkit-keyframes orb { to { -webkit-transform: rotateY(360deg); } }
-@keyframes orb { to { transform: rotateY(360deg); } }
-@-webkit-keyframes orb2 { to { -webkit-transform: rotateX(360deg); } }
-@keyframes orb2 { to { transform: rotateX(360deg); } }
+/* ---------- background: aurora light, turning light beams, glowing rings, rising sparks ---------- */
+.bg { position: absolute; left: 0; top: 0; width: 960px; height: 980px; overflow: hidden;
+  background: -webkit-linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); background: linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); }
+.au { position: absolute; border-radius: 50%; }
+.a1 { width: 1100px; height: 800px; left: -420px; top: -360px; background: -webkit-radial-gradient(center, ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%); background: radial-gradient(ellipse, rgba(255,79,139,.45) 0%, rgba(255,79,139,0) 65%);
+  -webkit-animation: au1 18s ease-in-out infinite alternate; animation: au1 18s ease-in-out infinite alternate; }
+.a2 { width: 1100px; height: 900px; right: -520px; top: -160px; background: -webkit-radial-gradient(center, ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%); background: radial-gradient(ellipse, rgba(106,92,255,.55) 0%, rgba(106,92,255,0) 65%);
+  -webkit-animation: au2 22s ease-in-out infinite alternate; animation: au2 22s ease-in-out infinite alternate; }
+.a3 { width: 1200px; height: 800px; left: -100px; bottom: -480px; background: -webkit-radial-gradient(center, ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%); background: radial-gradient(ellipse, rgba(0,209,255,.40) 0%, rgba(0,209,255,0) 65%);
+  -webkit-animation: au3 26s ease-in-out infinite alternate; animation: au3 26s ease-in-out infinite alternate; }
+.a4 { width: 800px; height: 600px; left: -300px; bottom: -260px; background: -webkit-radial-gradient(center, ellipse, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 65%); background: radial-gradient(ellipse, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 65%);
+  -webkit-animation: au4 20s ease-in-out infinite alternate; animation: au4 20s ease-in-out infinite alternate; }
+@-webkit-keyframes au1 { from { -webkit-transform: translate(0,0) rotate(0) scale(1); } to { -webkit-transform: translate(380px,180px) rotate(25deg) scale(1.25); } }
+@keyframes au1 { from { transform: translate(0,0) rotate(0) scale(1); } to { transform: translate(380px,180px) rotate(25deg) scale(1.25); } }
+@-webkit-keyframes au2 { from { -webkit-transform: translate(0,0) rotate(0) scale(1.1); } to { -webkit-transform: translate(-420px,220px) rotate(-30deg) scale(.9); } }
+@keyframes au2 { from { transform: translate(0,0) rotate(0) scale(1.1); } to { transform: translate(-420px,220px) rotate(-30deg) scale(.9); } }
+@-webkit-keyframes au3 { from { -webkit-transform: translate(0,0) scale(1); } to { -webkit-transform: translate(-300px,-260px) scale(1.3); } }
+@keyframes au3 { from { transform: translate(0,0) scale(1); } to { transform: translate(-300px,-260px) scale(1.3); } }
+@-webkit-keyframes au4 { from { -webkit-transform: translate(0,0) scale(1); } to { -webkit-transform: translate(500px,-200px) scale(1.4); } }
+@keyframes au4 { from { transform: translate(0,0) scale(1); } to { transform: translate(500px,-200px) scale(1.4); } }
+
+/* light beams, slowly turning */
+.beams { position: absolute; left: -1600px; top: -1500px; width: 2600px; height: 2600px; opacity: .55;
+  background: -webkit-repeating-linear-gradient(left, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.07) 160px, rgba(255,255,255,0) 200px);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.07) 160px, rgba(255,255,255,0) 200px);
+  -webkit-animation: spin 90s linear infinite; animation: spin 90s linear infinite; }
+
+/* glowing rings drifting and turning */
+.rg { position: absolute; border-radius: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; border: 3px solid transparent; }
+.g1 { width: 460px; height: 460px; left: 650px; top: 40px; border-top-color: rgba(255,194,51,.9); border-right-color: rgba(255,79,139,.6);
+  -webkit-animation: spin 14s linear infinite; animation: spin 14s linear infinite; }
+.g2 { width: 640px; height: 640px; left: 560px; top: -50px; border-width: 2px; border-bottom-color: rgba(0,209,255,.7); border-left-color: rgba(106,92,255,.6);
+  -webkit-animation: spinr 22s linear infinite; animation: spinr 22s linear infinite; }
+.g3 { width: 300px; height: 300px; left: -90px; top: 760px; border-width: 2px; border-top-color: rgba(0,209,255,.7); border-left-color: rgba(255,255,255,.3);
+  -webkit-animation: spin 10s linear infinite; animation: spin 10s linear infinite; }
+.g4 { width: 150px; height: 150px; left: 760px; top: 330px; border-width: 2px; border-right-color: rgba(255,194,51,.8);
+  -webkit-animation: spinr 8s linear infinite; animation: spinr 8s linear infinite; }
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@-webkit-keyframes spinr { to { -webkit-transform: rotate(-360deg); } }
+@keyframes spinr { to { transform: rotate(-360deg); } }
+
+/* sparks rising (made by JS) */
+.sp { position: absolute; bottom: -20px; border-radius: 50%; opacity: 0; -webkit-animation-name: up; animation-name: up; -webkit-animation-timing-function: linear; animation-timing-function: linear; -webkit-animation-iteration-count: infinite; animation-iteration-count: infinite; }
+@-webkit-keyframes up { 0% { opacity: 0; -webkit-transform: translate(0,0); } 10% { opacity: 1; } 80% { opacity: .8; } 100% { opacity: 0; -webkit-transform: translate(40px,-1050px); } }
+@keyframes up { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 80% { opacity: .8; } 100% { opacity: 0; transform: translate(40px,-1050px); } }
+
+.sweep { position: absolute; top: -200px; left: -600px; width: 300px; height: 1500px; background: -webkit-linear-gradient(left, rgba(255,255,255,0), rgba(255,255,255,.08), rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.08), rgba(255,255,255,0));
+  -webkit-transform: rotate(18deg); transform: rotate(18deg); -webkit-animation: sweep 12s ease-in-out infinite; animation: sweep 12s ease-in-out infinite; }
+@-webkit-keyframes sweep { 0% { -webkit-transform: translateX(0) rotate(18deg); } 55%, 100% { -webkit-transform: translateX(3200px) rotate(18deg); } }
+@keyframes sweep { 0% { transform: translateX(0) rotate(18deg); } 55%, 100% { transform: translateX(3200px) rotate(18deg); } }
 
 .in { opacity: 0; -webkit-animation: rise .9s ease-out forwards; animation: rise .9s ease-out forwards; }
 .d1 { -webkit-animation-delay: .1s; animation-delay: .1s; } .d2 { -webkit-animation-delay: .35s; animation-delay: .35s; } .d3 { -webkit-animation-delay: .6s; animation-delay: .6s; }
 @-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(40px); } to { opacity: 1; -webkit-transform: translateY(0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ---------- left: time ---------- */
-.clock { position: absolute; left: 90px; top: 110px; font-weight: 800; line-height: 1; white-space: nowrap; }
-.clock .hm { font-size: 190px; letter-spacing: -5px; }
-.clock .col { display: inline-block; margin: 0 16px 0 8px; position: relative; top: -12px; font-size: 190px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
-.clock .ss { display: inline-block; font-size: 96px; color: #ffc233; margin-left: 34px; letter-spacing: -2px; }
+/* ---------- layout: a 960 x 980 stage (1F multivision right area), scaled to the window ---------- */
+.logo { position: absolute; right: 44px; top: 40px; width: 340px; height: auto; }
+.clock { position: absolute; left: 60px; top: 104px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.clock .hm { font-size: 160px; letter-spacing: -4px; }
+.clock .col { display: inline-block; margin: 0 14px 0 6px; position: relative; top: -10px; font-size: 160px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
+.clock .ss { display: inline-block; font-size: 84px; color: #ffc233; margin-left: 28px; letter-spacing: -2px; }
 .clock .ss.tick { -webkit-animation: tick .45s ease-out; animation: tick .45s ease-out; }
 @-webkit-keyframes blink { 50% { opacity: .35; } }
 @keyframes blink { 50% { opacity: .35; } }
 @-webkit-keyframes tick { from { opacity: .2; -webkit-transform: translateY(-20px); } to { opacity: 1; -webkit-transform: translateY(0); } }
 @keyframes tick { from { opacity: .2; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-.date { position: absolute; left: 96px; top: 340px; font-size: 64px; font-weight: 600; color: #f2f2f2; }
+.date { position: absolute; left: 64px; top: 282px; font-size: 48px; font-weight: 600; color: #f2f2f2; }
+.hello { position: absolute; left: 64px; top: 360px; font-size: 50px; font-weight: 600; color: #c9c3ff; line-height: 1.3; }
+.hello b { color: #fff; font-weight: 800; }
 
-/* ---------- right: today's bookings ---------- */
-.today { position: absolute; left: 860px; right: 80px; top: 70px; }
-.today .head { font-size: 50px; font-weight: 800; color: #ffc233; margin-bottom: 26px; }
-.card { position: relative; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.12); border-radius: 28px; padding: 26px 40px 28px; margin-bottom: 22px; overflow: hidden; }
-.card .where { font-size: 40px; font-weight: 600; color: #b9bec8; }
-.card .pill { position: absolute; right: 36px; top: 26px; font-size: 34px; font-weight: 800; border-radius: 40px; padding: 6px 28px; }
-.pill.now { background: #3ddc84; color: #04150b; } .pill.soon { background: #ffc233; color: #1c1300; } .pill.none { background: rgba(255,255,255,.14); color: #d0d4db; }
-.card .what { font-size: 52px; font-weight: 800; line-height: 1.25; margin-top: 10px; max-height: 130px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; padding-right: 10px; }
-.card .when { font-size: 40px; font-weight: 600; color: #ffc233; margin-top: 6px; }
-.card .then { font-size: 34px; color: #b9bec8; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card.empty .what { color: #8d939e; font-weight: 600; font-size: 46px; }
-
-/* ---------- bottom: economic news ---------- */
-.news { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: rgba(0,0,0,.45); border-top: 3px solid rgba(255,194,51,.55); }
-.news .tag { position: absolute; left: 90px; top: 44px; font-size: 40px; font-weight: 800; color: #1c1300; background: #ffc233; border-radius: 12px; padding: 12px 26px; }
-.news .box { position: absolute; left: 330px; right: 80px; top: 22px; height: 126px; overflow: hidden; }
-.news .t { position: absolute; left: 0; right: 0; top: 0; font-size: 52px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  -webkit-transition: opacity .8s, -webkit-transform .8s; transition: opacity .8s, transform .8s; }
-.news .s { position: absolute; left: 0; top: 76px; font-size: 32px; color: #b9bec8; -webkit-transition: opacity .8s; transition: opacity .8s; }
-.news .out { opacity: 0; -webkit-transform: translateY(-30px); transform: translateY(-30px); }
-.news .pre { opacity: 0; -webkit-transform: translateY(30px); transform: translateY(30px); -webkit-transition: none; transition: none; }
-.news .dots { position: absolute; right: 80px; top: 110px; font-size: 0; }
-.news .dots i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.25); margin-left: 10px; }
-.news .dots i.on { background: #ffc233; width: 34px; }
-</style>
+.today { position: absolute; left: 48px; right: 48px; top: 515px; }
+.card { position: relative; background: rgba(12,10,30,.6); border: 2px solid rgba(255,255,255,.16); border-radius: 26px; padding: 22px 32px 24px 42px; margin-bottom: 20px; overflow: hidden; }
+.card:before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+  background: -webkit-linear-gradient(top, #ffc233, #ff4f8b, #6a5cff); background: linear-gradient(180deg, #ffc233, #ff4f8b, #6a5cff); }
+.card .where { font-size: 34px; font-weight: 600; color: #c4c8d4; white-space: nowrap; }
+.card .where em { font-style: normal; color: #ffc233; margin-left: 18px; }
+.card .pill { position: absolute; right: 28px; top: 20px; font-size: 30px; font-weight: 800; border-radius: 36px; padding: 4px 24px; }
+.pill.now { background: #3ddc84; color: #04150b; } .pill.soon { background: #ffc233; color: #1c1300; } .pill.none { background: rgba(255,255,255,.16); color: #d0d4db; }
+.card .what { font-size: 42px; font-weight: 800; line-height: 1.22; margin-top: 6px; max-height: 103px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; }
+.card .then { font-size: 30px; color: #c4c8d4; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .then b { color: #fff; font-weight: 600; margin-right: 12px; }
+.card.empty .what { color: #9aa0ad; font-weight: 600; font-size: 40px; }</style>
 </head>
 <body>
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="sweep"></div>
-  <div class="orb"><div class="tilt"><div class="spin" id="sphere"></div><div class="spin spin2" id="orbits"></div></div></div></div>
+<div id="stage"><div class="bg" id="bg"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="au a4"></div><div class="beams"></div>
+  <div class="rg g2"></div><div class="rg g1"></div><div class="rg g3"></div><div class="rg g4"></div><div class="sweep"></div></div>
 
+<img class="logo in d1" src="img/slogan.png" alt="">
 <div class="clock in d1"><span class="hm" id="hh">--</span><span class="col">:</span><span class="hm" id="mm">--</span><span class="ss" id="ss">--</span></div>
 <div class="date in d2" id="date"></div>
+<div class="hello in d3"><b>한국표준협회</b><br>방문을 환영합니다</div>
 
-<div class="today in d2"><div class="head">오늘의 예약 현황</div><div id="cards"></div></div>
-
-<div class="news in d3"><span class="tag">경제 뉴스</span>
-  <div class="box"><div class="t" id="nt"></div><div class="s" id="ns"></div></div><div class="dots" id="nd"></div></div>
+<div class="today in d2"><div id="cards"></div></div></div>
 
 <script>
 (function () {
@@ -112,13 +125,17 @@ body { background: #0e1015; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   var DEMO = /[?&]demo=1/.test(location.search), AT = /[?&]at=(\d\d):(\d\d)/.exec(location.search);
   var data = null, offset = 0, lastS = -1, DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-  (function () {   // wire sphere, same as the room idle screen
-    var sp = $('sphere'), ob = $('orbits'), R = 380, k, el, tf;
-    function add(box, cls, t) { el = document.createElement('i'); el.className = cls; el.style.webkitTransform = t; el.style.transform = t; box.appendChild(el); }
-    for (k = 0; k < 9; k++) add(sp, k % 3 === 0 ? 'hot' : '', 'rotateY(' + (k * 20) + 'deg)');
-    var lat = [-0.55, 0, 0.55];
-    for (k = 0; k < lat.length; k++) { tf = 'translateY(' + Math.round(lat[k] * R) + 'px) rotateX(90deg) scale(' + Math.sqrt(1 - lat[k] * lat[k]).toFixed(3) + ')'; add(sp, k === 1 ? 'hot' : '', tf); }
-    add(ob, 'orbit', 'rotateY(70deg) scale(1.18)'); add(ob, 'orbit', 'rotateY(-40deg) rotateZ(60deg) scale(1.3)');
+  (function () {   // rising sparks in four colors
+    var bg = $('bg'), cols = ['255,194,51', '0,209,255', '255,79,139', '255,255,255'], k;
+    for (k = 0; k < 26; k++) {
+      var d = document.createElement('i'), sz = 4 + (k * 7) % 9, c = cols[k % cols.length], dur = 9 + (k * 13) % 11;
+      d.className = 'sp';
+      d.style.left = ((k * 73) % 920 + 20) + 'px'; d.style.width = sz + 'px'; d.style.height = sz + 'px';
+      d.style.background = 'rgba(' + c + ',.95)'; d.style.boxShadow = '0 0 ' + (sz * 3) + 'px rgba(' + c + ',.9)';
+      d.style.webkitAnimationDuration = dur + 's'; d.style.animationDuration = dur + 's';
+      d.style.webkitAnimationDelay = (-(k * 1.7) % dur) + 's'; d.style.animationDelay = (-(k * 1.7) % dur) + 's';
+      bg.appendChild(d);
+    }
   })();
 
   function nowKst() { var d = new Date(new Date().getTime() + offset + 9 * 3600000); if (DEMO && AT) d.setUTCHours(+AT[1], +AT[2]); return d; }
@@ -140,46 +157,27 @@ body { background: #0e1015; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     } catch (e) { }
   }
 
-  // one card per room: what is on now (or next today), and the booking after it
+  // one card per room: what is on now (or next today) and the next two after it
   function render() {
     if (!data) return;
     var n = nowKst(), cur = n.getUTCHours() * 60 + n.getUTCMinutes(), html = '', rooms = data.rooms || [], i, k;
     for (i = 0; i < rooms.length; i++) {
-      var r = rooms[i], list = r.items || [], on = null, nx = null, after = null;
+      var r = rooms[i], list = r.items || [], on = null, rest = [];
       for (k = 0; k < list.length; k++) {
         var it = list[k];
         if (mins(it.e) <= cur) continue;
-        if (mins(it.s) <= cur && !on) { on = it; continue; }
-        if (!nx) nx = it; else if (!after) after = it;
+        if (mins(it.s) <= cur && !on) on = it; else rest.push(it);
       }
-      var main = on || nx, sub = on ? nx : after;
-      html += '<div class="card' + (main ? '' : ' empty') + '"><div class="where">' + esc(r.label) + '</div>';
-      html += '<span class="pill ' + (on ? 'now">진행 중' : nx ? 'soon">예정' : 'none">예약 없음') + '</span>';
+      var main = on || rest.shift();
+      html += '<div class="card' + (main ? '' : ' empty') + '"><div class="where">' + esc(r.label) + (main ? '<em>' + esc(main.s) + ' ~ ' + esc(main.e) + '</em>' : '') + '</div>';
+      html += '<span class="pill ' + (on ? 'now">진행 중' : main ? 'soon">예정' : list.length ? 'none">종료' : 'none">예약 없음') + '</span>';
       if (main) {
-        html += '<div class="what">' + esc(main.title) + '</div><div class="when">' + esc(main.s) + ' ~ ' + esc(main.e) + '</div>';
-        if (sub) html += '<div class="then">다음 ' + esc(sub.s) + '  ' + esc(sub.title) + '</div>';
-      } else html += '<div class="what">오늘 남은 예약이 없습니다</div>';
+        html += '<div class="what">' + esc(main.title) + '</div>';
+        for (k = 0; k < rest.length && k < 1; k++) html += '<div class="then"><b>' + esc(rest[k].s) + '</b>' + esc(rest[k].title) + '</div>';
+      } else html += '<div class="what">' + (list.length ? '오늘 일정이 모두 끝났습니다' : '오늘은 예약이 없습니다') + '</div>';
       html += '</div>';
     }
     $('cards').innerHTML = html;
-    var news = data.news || [], d = '';
-    for (k = 0; k < news.length && k < 8; k++) d += '<i id="nd' + k + '"></i>';
-    $('nd').innerHTML = d;
-    if (newsAt < 0) showNews(0); else { var e = $('nd' + newsAt); if (e) e.className = 'on'; }
-  }
-
-  var newsAt = -1;
-  function showNews(k) {
-    var news = (data && data.news) || [];
-    if (!news.length) { $('nt').innerHTML = ''; $('ns').innerHTML = ''; return; }
-    newsAt = k % Math.min(news.length, 8);
-    var t = $('nt'), s = $('ns'), it = news[newsAt];
-    t.className = 't out'; s.style.opacity = 0;
-    setTimeout(function () {
-      t.innerHTML = esc(it.t); s.innerHTML = esc(it.src) + (it.at ? '  ·  ' + esc(it.at) : '');
-      t.className = 't pre'; void t.offsetWidth; t.className = 't'; s.style.opacity = 1;
-      for (var j = 0; j < 8; j++) { var e = $('nd' + j); if (e) e.className = j === newsAt ? 'on' : ''; }
-    }, newsAt === k && t.innerHTML ? 800 : 0);
   }
 
   function tick() {
@@ -196,16 +194,17 @@ body { background: #0e1015; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function demo() {
     return { rooms: [
       { label: '지하1층 강의실 1-2', items: [{ s: '09:00', e: '18:00', title: '(예시) 품질경영 실무자 교육' }] },
-      { label: '4층 국제회의실 1', items: [{ s: '10:00', e: '12:00', title: '(예시) 표준화 전문위원회' }, { s: '14:00', e: '16:00', title: '(예시) 협력사 간담회' }] },
-      { label: '4층 국제회의실 2', items: [{ s: '15:30', e: '17:00', title: '(예시) 부서 업무 회의' }] } ],
-      news: [ { t: '(예시) 수출 9개월 연속 증가, 반도체가 견인', src: '연합뉴스', at: '15:00' },
-              { t: '(예시) 한은 기준금리 동결, 물가 둔화 흐름 지켜본다', src: '한국경제', at: '14:30' },
-              { t: '(예시) 코스피 강보합 마감, 외국인 순매수 이어져', src: '매일경제', at: '14:10' } ] };
+      { label: '4층 국제회의실', items: [{ s: '10:00', e: '12:00', title: '(예시) 표준화 전문위원회' }, { s: '14:00', e: '16:00', title: '(예시) 협력사 간담회' }, { s: '16:30', e: '18:00', title: '(예시) 부서 업무 회의' }] } ] };
   }
 
+  function fit() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 960, h = window.innerHeight || document.documentElement.clientHeight || 980;
+    var k = Math.min(w / 960, h / 980), st = $('stage'), t = 'translate(' + Math.round((w - 960 * k) / 2) + 'px,' + Math.round((h - 980 * k) / 2) + 'px) scale(' + k + ')';
+    st.style.webkitTransform = t; st.style.transform = t;
+  }
+  fit(); window.onresize = fit;
   sync(); setInterval(sync, 10 * 60 * 1000);
   load(); setInterval(load, 5 * 60 * 1000);
-  setInterval(function () { showNews(newsAt + 1); }, 9000);
   tick(); setInterval(tick, 250);
 })();
 </script>

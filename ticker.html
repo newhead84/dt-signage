@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DT Center News</title>
+<!--
+  News band for the bottom area of a split screen (TVZone 'Web page' item): headlines scroll to the left.
+  Fits any band size (font from the window height). Data: data/lobby.json "news" (written by dt-run.ps1).
+  ?demo=1 shows sample headlines. Old Android WebView: ES5, -webkit- prefixes, transform animation only.
+  One font, one size, one line box: the text sits on the same line height as the band, so it does not wobble.
+-->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0f16; }
+body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: #fff; position: relative; }
+.band { position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background: -webkit-linear-gradient(left, #12152a 0%, #1a1233 50%, #12152a 100%); background: linear-gradient(90deg, #12152a 0%, #1a1233 50%, #12152a 100%); }
+.band:before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: -webkit-linear-gradient(left, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background: linear-gradient(90deg, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background-size: 200% 100%;
+  -webkit-animation: flow 8s linear infinite; animation: flow 8s linear infinite; }
+@-webkit-keyframes flow { to { background-position: -200% 0; } }
+@keyframes flow { to { background-position: -200% 0; } }
+.tag { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; color: #1c1300; font-weight: 800; white-space: nowrap; text-align: center; letter-spacing: .04em;
+  background: -webkit-linear-gradient(left, #ffc233, #ff9a1f); background: linear-gradient(90deg, #ffc233, #ff9a1f); }
+.tag:after { content: ''; position: absolute; top: 0; bottom: 0; right: -40px; width: 40px;
+  background: -webkit-linear-gradient(left, rgba(13,15,22,.9), rgba(13,15,22,0)); background: linear-gradient(90deg, rgba(13,15,22,.9), rgba(13,15,22,0)); }
+.view { position: absolute; top: 0; bottom: 0; right: 0; overflow: hidden; }
+.run { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; will-change: transform; }
+.run span { display: inline-block; vertical-align: top; }
+.run .dot { width: .26em; height: .26em; border-radius: 50%; background: #ffc233; margin: 0 1em; vertical-align: middle; }
+.run .src { color: #9aa3b5; }
+</style>
+</head>
+<body>
+<div class="band"></div>
+<div class="tag" id="tag"><div id="tagIn">TODAY<br>NEWS</div></div>
+<div class="view" id="view"><div class="run" id="run"></div></div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var DEMO = /[?&]demo=1/.test(location.search), SPEED = 140;   // px per second at a 100px band
+  var news = [], sig = '', H = 0, styleEl = null;
+
+  // all sizes from the band height; line-height = band height so every glyph shares one baseline
+  function layout() {
+    H = window.innerHeight || document.documentElement.clientHeight || 100;
+    var fs = Math.round(H * 0.46), tag = $('tag'), run = $('run'), view = $('view');
+    var tf = Math.round(H * 0.3), ti = $('tagIn');   // two short lines: TODAY / NEWS
+    tag.style.fontSize = tf + 'px'; ti.style.lineHeight = Math.round(tf * 1.05) + 'px'; ti.style.paddingTop = Math.round((H - tf * 2.1) / 2) + 'px'; tag.style.padding = '0 ' + Math.round(H * 0.28) + 'px';
+    run.style.fontSize = fs + 'px'; run.style.lineHeight = H + 'px'; run.style.height = H + 'px';
+    view.style.left = (tag.offsetWidth + Math.round(H * 0.2)) + 'px';
+  }
+  function build() {
+    var html = '', k;
+    for (k = 0; k < news.length; k++) {
+      html += '<span>' + esc(news[k].t) + '</span><span class="src">&nbsp;&nbsp;' + esc(news[k].src) + (news[k].at ? ' ' + esc(news[k].at) : '') + '</span>' +
+              '<span class="dot"></span>';
+    }
+    var run = $('run');
+    run.innerHTML = html + html;   // two copies: the loop is seamless
+    var w = run.offsetWidth / 2, sp = SPEED * H / 100, dur = Math.max(10, w / sp);
+    if (styleEl) styleEl.parentNode.removeChild(styleEl);
+    styleEl = document.createElement('style');
+    styleEl.innerHTML = '@-webkit-keyframes mv { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(-' + w + 'px,0,0); } }' +
+      '@keyframes mv { from { transform: translate3d(0,0,0); } to { transform: translate3d(-' + w + 'px,0,0); } }';
+    document.getElementsByTagName('head')[0].appendChild(styleEl);
+    run.style.webkitAnimation = 'none'; run.style.animation = 'none'; void run.offsetWidth;
+    run.style.webkitAnimation = 'mv ' + dur.toFixed(1) + 's linear infinite'; run.style.animation = 'mv ' + dur.toFixed(1) + 's linear infinite';
+  }
+  function setNews(list) {
+    var s = JSON.stringify(list);
+    if (s === sig || !list.length) return;
+    sig = s; news = list; build();
+  }
+  function load() {
+    if (DEMO) { setNews([{ t: '(예시) 수출 9개월 연속 증가, 반도체가 견인', src: '연합뉴스TV', at: '15:00' }, { t: '(예시) 한은 기준금리 동결, 물가 둔화 흐름 지켜본다', src: '연합뉴스TV', at: '14:30' }, { t: '(예시) 코스피 강보합 마감, 외국인 순매수 이어져', src: '연합뉴스TV', at: '14:10' }]); return; }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'data/lobby.json?t=' + new Date().getTime(), true);
+      x.onreadystatechange = function () { if (x.readyState !== 4 || x.status !== 200) return; try { setNews(JSON.parse(x.responseText).news || []); } catch (e) { } };
+      x.send(null);
+    } catch (e) { }
+  }
+  layout();
+  window.onresize = function () { layout(); if (news.length) build(); };
+  // the font may arrive after the first layout: measure again once it is in
+  setTimeout(function () { layout(); if (news.length) build(); }, 1500);
+  load(); setInterval(load, 10 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
