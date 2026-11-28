@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DT Room</title>
+<!--
+  Room screen while a booking is shown (TVZone 'Web page' item), in place of the PowerPoint image.
+  Query: r=room label, x=title, d=date line (as on the image), m=manager line, s=HH:mm start, e=HH:mm end (today's part),
+         n=next start HH:mm, y=next title (optional)
+  Status (in progress / starts in N min / next) is worked out on the page from Korea time (server Date header).
+  1920 x 1080 stage scaled to the window. Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only.
+  Font: Paperlogy (SIL Open Font License 1.1).
+-->
+<style>
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('fonts/Paperlogy-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('fonts/Paperlogy-6SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('fonts/Paperlogy-8ExtraBold.ttf') format('truetype'); }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+
+/* ---------- background (same family as the lobby page) ---------- */
+.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  background: -webkit-linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); background: linear-gradient(140deg, #0a0820 0%, #151036 45%, #0b1a33 100%); }
+.au { position: absolute; border-radius: 50%; }
+.a1 { width: 1500px; height: 900px; left: -400px; top: -380px; background: -webkit-radial-gradient(center, ellipse, rgba(255,79,139,.40) 0%, rgba(255,79,139,0) 65%); background: radial-gradient(ellipse, rgba(255,79,139,.40) 0%, rgba(255,79,139,0) 65%);
+  -webkit-animation: au1 18s ease-in-out infinite alternate; animation: au1 18s ease-in-out infinite alternate; }
+.a2 { width: 1600px; height: 1000px; right: -500px; top: -200px; background: -webkit-radial-gradient(center, ellipse, rgba(106,92,255,.50) 0%, rgba(106,92,255,0) 65%); background: radial-gradient(ellipse, rgba(106,92,255,.50) 0%, rgba(106,92,255,0) 65%);
+  -webkit-animation: au2 22s ease-in-out infinite alternate; animation: au2 22s ease-in-out infinite alternate; }
+.a3 { width: 1700px; height: 900px; left: 200px; bottom: -520px; background: -webkit-radial-gradient(center, ellipse, rgba(0,209,255,.36) 0%, rgba(0,209,255,0) 65%); background: radial-gradient(ellipse, rgba(0,209,255,.36) 0%, rgba(0,209,255,0) 65%);
+  -webkit-animation: au3 26s ease-in-out infinite alternate; animation: au3 26s ease-in-out infinite alternate; }
+@-webkit-keyframes au1 { from { -webkit-transform: translate(0,0) rotate(0) scale(1); } to { -webkit-transform: translate(380px,180px) rotate(25deg) scale(1.25); } }
+@keyframes au1 { from { transform: translate(0,0) rotate(0) scale(1); } to { transform: translate(380px,180px) rotate(25deg) scale(1.25); } }
+@-webkit-keyframes au2 { from { -webkit-transform: translate(0,0) rotate(0) scale(1.1); } to { -webkit-transform: translate(-420px,220px) rotate(-30deg) scale(.9); } }
+@keyframes au2 { from { transform: translate(0,0) rotate(0) scale(1.1); } to { transform: translate(-420px,220px) rotate(-30deg) scale(.9); } }
+@-webkit-keyframes au3 { from { -webkit-transform: translate(0,0) scale(1); } to { -webkit-transform: translate(-300px,-260px) scale(1.3); } }
+@keyframes au3 { from { transform: translate(0,0) scale(1); } to { transform: translate(-300px,-260px) scale(1.3); } }
+.beams { position: absolute; left: -1300px; top: -1300px; width: 2600px; height: 2600px; opacity: .5;
+  background: -webkit-repeating-linear-gradient(left, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.06) 160px, rgba(255,255,255,0) 200px);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 120px, rgba(255,255,255,.06) 160px, rgba(255,255,255,0) 200px);
+  -webkit-animation: spin 90s linear infinite; animation: spin 90s linear infinite; }
+.rg { position: absolute; border-radius: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; border: 3px solid transparent; }
+.g1 { width: 700px; height: 700px; left: 1380px; top: 520px; border-top-color: rgba(255,194,51,.85); border-right-color: rgba(255,79,139,.55); -webkit-animation: spin 16s linear infinite; animation: spin 16s linear infinite; }
+.g2 { width: 960px; height: 960px; left: 1250px; top: 390px; border-width: 2px; border-bottom-color: rgba(0,209,255,.6); border-left-color: rgba(106,92,255,.55); -webkit-animation: spinr 24s linear infinite; animation: spinr 24s linear infinite; }
+.g3 { width: 260px; height: 260px; left: -80px; top: 860px; border-width: 2px; border-top-color: rgba(0,209,255,.7); -webkit-animation: spin 10s linear infinite; animation: spin 10s linear infinite; }
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@-webkit-keyframes spinr { to { -webkit-transform: rotate(-360deg); } }
+@keyframes spinr { to { transform: rotate(-360deg); } }
+.sp { position: absolute; bottom: -20px; border-radius: 50%; opacity: 0; -webkit-animation-name: up; animation-name: up; -webkit-animation-timing-function: linear; animation-timing-function: linear; -webkit-animation-iteration-count: infinite; animation-iteration-count: infinite; }
+@-webkit-keyframes up { 0% { opacity: 0; -webkit-transform: translate(0,0); } 10% { opacity: 1; } 80% { opacity: .8; } 100% { opacity: 0; -webkit-transform: translate(60px,-1150px); } }
+@keyframes up { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 80% { opacity: .8; } 100% { opacity: 0; transform: translate(60px,-1150px); } }
+.sweep { position: absolute; top: -200px; left: -600px; width: 300px; height: 1500px; background: -webkit-linear-gradient(left, rgba(255,255,255,0), rgba(255,255,255,.07), rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.07), rgba(255,255,255,0));
+  -webkit-transform: rotate(18deg); transform: rotate(18deg); -webkit-animation: sweep 12s ease-in-out infinite; animation: sweep 12s ease-in-out infinite; }
+@-webkit-keyframes sweep { 0% { -webkit-transform: translateX(0) rotate(18deg); } 55%, 100% { -webkit-transform: translateX(3200px) rotate(18deg); } }
+@keyframes sweep { 0% { transform: translateX(0) rotate(18deg); } 55%, 100% { transform: translateX(3200px) rotate(18deg); } }
+
+.in { opacity: 0; -webkit-animation: rise .9s ease-out forwards; animation: rise .9s ease-out forwards; }
+.d1 { -webkit-animation-delay: .1s; animation-delay: .1s; } .d2 { -webkit-animation-delay: .35s; animation-delay: .35s; } .d3 { -webkit-animation-delay: .6s; animation-delay: .6s; } .d4 { -webkit-animation-delay: .85s; animation-delay: .85s; }
+@-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(40px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- content ---------- */
+.logo { position: absolute; right: 90px; top: 64px; width: 420px; }
+.room { position: absolute; left: 110px; top: 60px; font-size: 64px; font-weight: 800; letter-spacing: -1px; }
+.pill { position: absolute; left: 110px; top: 170px; font-size: 44px; font-weight: 800; border-radius: 50px; padding: 10px 40px 10px 84px; }
+.pill .dot { position: absolute; left: 36px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: currentColor; }
+.pill .dot:after { content: ''; position: absolute; left: -9px; top: -9px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid currentColor; -webkit-box-sizing: border-box; box-sizing: border-box;
+  -webkit-animation: ping 1.6s ease-out infinite; animation: ping 1.6s ease-out infinite; }
+@-webkit-keyframes ping { from { opacity: .9; -webkit-transform: scale(.6); } to { opacity: 0; -webkit-transform: scale(1.8); } }
+@keyframes ping { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.8); } }
+.pill.now { background: #3ddc84; color: #04150b; } .pill.soon { background: #ffc233; color: #1c1300; } .pill.done { background: rgba(255,255,255,.18); color: #e6e8ee; }
+.titlebox { position: absolute; left: 110px; right: 110px; top: 320px; height: 380px; }
+.title { position: absolute; left: 0; right: 0; bottom: 0; font-weight: 800; line-height: 1.18; letter-spacing: -2px; word-break: keep-all; }
+.title .shine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+.when { position: absolute; left: 110px; top: 760px; font-size: 72px; font-weight: 800; color: #ffc233; letter-spacing: -1px; }
+.mgr { position: absolute; left: 110px; top: 870px; font-size: 48px; font-weight: 600; color: #d7dae3; }
+.bar { position: absolute; left: 110px; right: 110px; bottom: 70px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+  background: -webkit-linear-gradient(left, #ffc233, #ff4f8b, #6a5cff); background: linear-gradient(90deg, #ffc233, #ff4f8b, #6a5cff); -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
+.side { position: absolute; right: 110px; top: 840px; text-align: right; }
+.side .clk { font-size: 64px; font-weight: 800; letter-spacing: -1px; }
+.side .nx { font-size: 36px; color: #c4c8d4; margin-top: 6px; max-width: 760px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side .nx b { color: #fff; font-weight: 600; margin-right: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="bg" id="bg"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="beams"></div>
+  <div class="rg g2"></div><div class="rg g1"></div><div class="rg g3"></div><div class="sweep"></div></div>
+<img class="logo in d1" src="img/slogan.png" alt="">
+<div class="room in d1" id="room"></div>
+<div class="pill in d2" id="pill"><span class="dot"></span><span id="pillT"></span></div>
+<div class="titlebox in d2"><div class="title" id="title"></div></div>
+<div class="when in d3" id="when"></div>
+<div class="mgr in d3" id="mgr"></div>
+<div class="side in d4"><div class="clk" id="clk"></div><div class="nx" id="nx"></div></div>
+<div class="bar in d4" id="bar"><i id="barI"></i></div>
+</div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function q(name) { var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search); if (!m) return ''; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function mins(hm) { if (!/^\d{1,2}:\d{2}$/.test(hm)) return -1; var p = hm.split(':'); return +p[0] * 60 + +p[1]; }
+  var demo = /[?&]demo=1/.test(location.search), AT = /[?&]at=(\d\d):(\d\d)/.exec(location.search);
+  var P = demo ? { r: '국제회의실', x: '(예시) 표준화 전문위원회 정기회의', d: '11/30(월) 14:00 ~ 16:00', m: '담당: 표준정책실/홍길동', s: '14:00', e: '16:00', n: '16:30', y: '(예시) 부서 업무 회의' }
+               : { r: q('r'), x: q('x'), d: q('d'), m: q('m'), s: q('s'), e: q('e'), n: q('n'), y: q('y') };
+  $('room').innerHTML = esc(P.r); $('title').innerHTML = esc(P.x); $('when').innerHTML = esc(P.d); $('mgr').innerHTML = esc(P.m);
+  if (P.n && P.y) $('nx').innerHTML = '<b>다음 ' + esc(P.n) + '</b>' + esc(P.y);
+  var S = mins(P.s), E = mins(P.e); if (E === 0) E = 1440;
+
+  (function () {   // sparks
+    var bg = $('bg'), cols = ['255,194,51', '0,209,255', '255,79,139', '255,255,255'], k;
+    for (k = 0; k < 24; k++) {
+      var d = document.createElement('i'), sz = 4 + (k * 7) % 9, c = cols[k % cols.length], dur = 9 + (k * 13) % 11;
+      d.className = 'sp'; d.style.left = ((k * 83) % 1880 + 20) + 'px'; d.style.width = sz + 'px'; d.style.height = sz + 'px';
+      d.style.background = 'rgba(' + c + ',.95)'; d.style.boxShadow = '0 0 ' + (sz * 3) + 'px rgba(' + c + ',.9)';
+      d.style.webkitAnimationDuration = dur + 's'; d.style.animationDuration = dur + 's';
+      d.style.webkitAnimationDelay = (-(k * 1.7) % dur) + 's'; d.style.animationDelay = (-(k * 1.7) % dur) + 's';
+      bg.appendChild(d);
+    }
+  })();
+  // largest title size (96..150px) that fits the box in at most 3 lines
+  (function () {
+    var t = $('title'), box = t.parentNode, fs = 150;
+    t.style.fontSize = fs + 'px';
+    while (fs > 64 && t.offsetHeight > box.offsetHeight) { fs -= 6; t.style.fontSize = fs + 'px'; }
+  })();
+  function fit() {
+    var w = window.innerWidth || 1920, h = window.innerHeight || 1080, k = Math.min(w / 1920, h / 1080), st = $('stage');
+    var tf = 'translate(' + Math.round((w - 1920 * k) / 2) + 'px,' + Math.round((h - 1080 * k) / 2) + 'px) scale(' + k + ')';
+    st.style.webkitTransform = tf; st.style.transform = tf;
+  }
+  fit(); window.onresize = fit;
+
+  var offset = 0;
+  function nowKst() { var d = new Date(new Date().getTime() + offset + 9 * 3600000); if (demo && AT) d.setUTCHours(+AT[1], +AT[2]); return d; }
+  function sync() {
+    try {
+      var x = new XMLHttpRequest(), t0 = new Date().getTime();
+      x.open('HEAD', location.pathname + '?t=' + t0, true);
+      x.onreadystatechange = function () { if (x.readyState !== 4) return; var d = Date.parse(x.getResponseHeader('Date') || ''); if (!isNaN(d)) offset = d + 500 - (t0 + new Date().getTime()) / 2; };
+      x.send(null);
+    } catch (e) { }
+  }
+  var lastState = '';
+  function tick() {
+    var n = nowKst(), sec = n.getUTCHours() * 3600 + n.getUTCMinutes() * 60 + n.getUTCSeconds(), st, txt, f = 0;
+    $('clk').innerHTML = pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes());
+    if (S < 0 || E < 0) { st = 'now'; txt = '오늘의 일정'; }
+    else if (sec < S * 60) { var left = S * 60 - sec; st = 'soon'; txt = left > 3600 ? P.s + ' 시작' : Math.ceil(left / 60) + '분 후 시작'; }
+    else if (sec < E * 60) { st = 'now'; txt = '진행 중'; f = (sec - S * 60) / Math.max(60, (E - S) * 60); }
+    else { st = 'done'; txt = '종료'; f = 1; }
+    if (st + txt !== lastState) { $('pill').className = 'pill ' + st + ' in d2'; $('pillT').innerHTML = txt; lastState = st + txt; }
+    var b = $('barI'); b.style.webkitTransform = 'scaleX(' + f.toFixed(4) + ')'; b.style.transform = 'scaleX(' + f.toFixed(4) + ')';
+  }
+  sync(); setInterval(sync, 10 * 60 * 1000);
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
