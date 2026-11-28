@@ -161,8 +161,10 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function render() {
     if (!data) return;
     var n = nowKst(), cur = n.getUTCHours() * 60 + n.getUTCMinutes(), html = '', rooms = data.rooms || [], i, k;
+    // the data is written by the 05:00~22:00 runs: after midnight it is yesterday's, so show no bookings until 05:00
+    var today = n.getUTCFullYear() + '-' + pad(n.getUTCMonth() + 1) + '-' + pad(n.getUTCDate()), stale = !!data.day && data.day !== today;
     for (i = 0; i < rooms.length; i++) {
-      var r = rooms[i], list = r.items || [], on = null, rest = [];
+      var r = rooms[i], list = stale ? [] : (r.items || []), on = null, rest = [];
       for (k = 0; k < list.length; k++) {
         var it = list[k];
         if (mins(it.e) <= cur) continue;
