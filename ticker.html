@@ -83,6 +83,17 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
     sig = s; news = list; build();
   }
   function load() {
+    // #n=<base64url of a UTF-8 JSON array of headlines>: the headlines came in the address (public copy of the page, no data file)
+    var hm = /[#&?]n=([A-Za-z0-9_\-]+)/.exec(location.hash + '&' + location.search), hs, ha, hl, hk;
+    if (hm) {
+      try {
+        hs = hm[1].replace(/-/g, '+').replace(/_/g, '/'); while (hs.length % 4) hs += '=';
+        ha = JSON.parse(decodeURIComponent(escape(window.atob(hs)))); hl = [];
+        for (hk = 0; hk < ha.length; hk++) hl.push({ t: ha[hk] });
+        setNews(hl);
+      } catch (e) { }
+      return;
+    }
     if (DEMO) { setNews([{ t: '(예시) 수출 9개월 연속 증가, 반도체가 견인', src: '연합뉴스TV', at: '15:00' }, { t: '(예시) 한은 기준금리 동결, 물가 둔화 흐름 지켜본다', src: '연합뉴스TV', at: '14:30' }, { t: '(예시) 코스피 강보합 마감, 외국인 순매수 이어져', src: '연합뉴스TV', at: '14:10' }]); return; }
     try {
       var x = new XMLHttpRequest();
