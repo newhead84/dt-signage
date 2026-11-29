@@ -10,7 +10,7 @@
 // with nothing to show the card is not drawn. ?wx=0 hides it, ?wxdemo=1 shows example values (previews only).
 (function () {
   if (/[?&]wx=0/.test(location.search)) return;
-  var DEMO = /[?&]wxdemo=1/.test(location.search);
+  var DEMO = /[?&]wxdemo=1/.test(location.search), INL = false;
   var me = document.currentScript || (function () { var s = document.getElementsByTagName('script'); return s[s.length - 1]; })();
   function at(n, d) { var v = me && me.getAttribute('data-' + n); return v == null || v === '' ? d : v; }
   var theme = at('theme', 'dark'), light = /light/.test(theme), boxed = !/clear/.test(theme), rows = +at('rows', 2), size = parseFloat(at('size', 36));
@@ -62,7 +62,7 @@
   function badge(g) { return '<span style="display:inline-block;background:' + g[1] + ';color:#fff;font-size:.82em;font-weight:800;line-height:1.5;padding:0 .55em;border-radius:.4em;margin-left:.4em;vertical-align:.06em">' + g[0] + '</span>'; }
   function draw(w, nowMs) {
     var b = box(); if (!b) return;
-    var a = '', d = '', okW = w && w.t != null && (DEMO || nowMs - ms(w.at) < 2 * 3600000), okD = w && (DEMO || nowMs - ms(w.dustAt) < 3 * 3600000);
+    var a = '', d = '', okW = w && w.t != null && (DEMO || INL || nowMs - ms(w.at) < 2 * 3600000), okD = w && (DEMO || INL || nowMs - ms(w.dustAt) < 3 * 3600000);
     if (okW) {
       var k = sky(w), hr = nowMs ? new Date(nowMs + 9 * 3600000).getUTCHours() : 12;
       if (k[0] === 'sun' && (hr >= 18 || hr < 6)) k[0] = 'moon';   // clear night
@@ -88,6 +88,12 @@
   }
   function load() {
     if (DEMO) { draw({ t: -10, sky: 3, pty: 0, tmn: -12, tmx: -4, pm10: 160, pm25: 80, label: '삼성동' }, 0); return; }   // the longest reading
+    // window.WX_INLINE (set by the page from its address, lobby.html #d=): the readings came with the page; good for that day only
+    if (window.WX_INLINE) {
+      var wi = window.WX_INLINE, kn = new Date(new Date().getTime() + 9 * 3600000);
+      var td = kn.getUTCFullYear() + '-' + (kn.getUTCMonth() < 9 ? '0' : '') + (kn.getUTCMonth() + 1) + '-' + (kn.getUTCDate() < 10 ? '0' : '') + kn.getUTCDate();
+      INL = true; draw(wi.day === td ? wi : null, new Date().getTime()); return;
+    }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', at('src', 'data/weather.json') + '?t=' + new Date().getTime(), true);

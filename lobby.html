@@ -128,7 +128,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 
 <div class="today in d2"><div id="cards"></div></div></div>
 
-<script src="lobby-pick.js?v=1"></script><script src="globe.js?v=6"></script><script src="wx.js?v=1" data-right="90" data-y="170" data-size="42" data-max="830" data-rows="1" data-mm="0" data-theme="clear"></script><script>
+<script src="lobby-pick.js?v=1"></script><script src="globe.js?v=6"></script><script src="wx.js?v=2" data-right="90" data-y="170" data-size="42" data-max="830" data-rows="1" data-mm="0" data-theme="clear"></script><script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -136,6 +136,19 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function mins(hm) { var p = String(hm).split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
   var DEMO = /[?&]demo=1/.test(location.search), AT = /[?&]at=(\d\d):(\d\d)/.exec(location.search);
   var data = null, offset = 0, lastS = -1, DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  // #d=<base64url of UTF-8 JSON { day, rooms, wx }> : today's bookings and weather carried in the address itself, for a
+  // screen that opens this page from the public copy (the 1F player cannot reach the PC that writes data/*.json).
+  // In the fragment, so it is not sent to the web server.
+  var INL = null;
+  (function () {
+    var m = /[#&?]d=([A-Za-z0-9_\-]+)/.exec(location.hash + '&' + location.search), s;
+    if (!m) return;
+    try {
+      s = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+      INL = JSON.parse(decodeURIComponent(escape(window.atob(s))));
+      window.WX_INLINE = INL.wx ? INL.wx : {};
+    } catch (e) { INL = null; }
+  })();
 
   (function () {   // rising sparks in four colors
     var bg = $('bg'), cols = ['255,194,51', '0,209,255', '255,79,139', '255,255,255'], k;
@@ -161,6 +174,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   }
   function load() {
     if (DEMO) { data = demo(); render(); return; }
+    if (INL) { data = INL; render(); return; }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', 'data/lobby.json?t=' + new Date().getTime(), true);
