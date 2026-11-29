@@ -112,7 +112,10 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 .card .what { font-size: 46px; font-weight: 800; line-height: 1.22; margin-top: 6px; max-height: 113px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; }
 .card .then { font-size: 30px; color: #c4c8d4; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .then b { color: #fff; font-weight: 600; margin-right: 12px; }
-.card.empty .what { color: #9aa0ad; font-weight: 600; font-size: 40px; }</style>
+.card.empty .what { color: #9aa0ad; font-weight: 600; font-size: 40px; }
+/* ?still=1 : the page as a still picture (sent as an image to a screen that cannot open this PC's pages): no clock */
+.still .clock { display: none; } .still .date { top: 196px; font-size: 68px; } .still .hello { top: 340px; }
+.still .hello .t { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #ffffff; color: #ffffff; -webkit-animation: none; animation: none; }</style>
 </head>
 <body>
 <div id="stage"><div class="bg" id="bg"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="au a4"></div>
@@ -216,6 +219,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   // the globe is drawn on one 2D canvas (globe.js flat; ?g3d=1 = the CSS 3D one, too heavy for the lounge and lecture room players). ?lite=n : no globe, ?lite=a : no moving aurora lights (ga = both) for devices whose player cannot hold the full page
   var LITE = (/[?&]lite=(\w+)/.exec(location.search) || [])[1] || '', k2, au;
   if (LITE.indexOf('a') >= 0) { au = $('bg').children; for (k2 = 0; k2 < au.length; k2++) if (/(^| )au( |$)/.test(au[k2].className)) { au[k2].style.webkitAnimation = 'none'; au[k2].style.animation = 'none'; } }
+  if (/[?&]still=1/.test(location.search)) document.body.className += ' still';
   fit(); window.onresize = fit; if (LITE.indexOf('n') < 0) Globe($('globe'), 690, !/[?&]g3d=1/.test(location.search));   // in the background, faint
   sync(); setInterval(sync, 10 * 60 * 1000);
   load(); setInterval(load, 5 * 60 * 1000);
@@ -239,6 +243,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function ease(k) { return k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 3); }
   function size() {
     var clk = document.querySelector('.clock'), target = clk.offsetLeft + clk.offsetWidth - hello.offsetLeft;
+    if (clk.offsetWidth < 10) target = 760;   // ?still=1: no clock to line up with
     hello.style.fontSize = '100px';
     var fs = Math.max(60, Math.min(170, Math.round(100 * target / Math.max(1, $('h2').offsetWidth))));
     hello.style.fontSize = fs + 'px'; LH = Math.round(fs * 1.22); hello.style.lineHeight = LH + 'px';
