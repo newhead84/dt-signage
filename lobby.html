@@ -125,7 +125,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 
 <div class="today in d2"><div id="cards"></div></div></div>
 
-<script src="lobby-pick.js?v=1"></script><script src="globe.js?v=5"></script><script>
+<script src="lobby-pick.js?v=1"></script><script src="globe.js?v=6"></script><script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -213,10 +213,10 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     var st = $('stage'), t = 'scale(' + (w / 1920).toFixed(4) + ',' + (h / 980).toFixed(4) + ')';   // fill the area: the 1F wall stretches the device picture 2x wide, so a 960-wide area shows as 1920
     st.style.webkitTransform = t; st.style.transform = t;
   }
-  // ?lite=g : the globe on one 2D canvas (globe.js flat), ?lite=n : no globe, ?lite=a : no moving aurora lights (ga = both) for devices whose player cannot hold the full page
+  // the globe is drawn on one 2D canvas (globe.js flat; ?g3d=1 = the CSS 3D one, too heavy for the lounge and lecture room players). ?lite=n : no globe, ?lite=a : no moving aurora lights (ga = both) for devices whose player cannot hold the full page
   var LITE = (/[?&]lite=(\w+)/.exec(location.search) || [])[1] || '', k2, au;
   if (LITE.indexOf('a') >= 0) { au = $('bg').children; for (k2 = 0; k2 < au.length; k2++) if (/(^| )au( |$)/.test(au[k2].className)) { au[k2].style.webkitAnimation = 'none'; au[k2].style.animation = 'none'; } }
-  fit(); window.onresize = fit; if (LITE.indexOf('n') < 0) Globe($('globe'), 690, LITE.indexOf('g') >= 0);   // in the background, faint
+  fit(); window.onresize = fit; if (LITE.indexOf('n') < 0) Globe($('globe'), 690, !/[?&]g3d=1/.test(location.search));   // in the background, faint
   sync(); setInterval(sync, 10 * 60 * 1000);
   load(); setInterval(load, 5 * 60 * 1000);
   tick(); setInterval(tick, 250);

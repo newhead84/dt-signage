@@ -178,7 +178,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 <div class="foot in d4"><span id="how"></span><span class="r">문의: 회원홍보자산실</span></div>
 
 </div>
-<script src="globe.js"></script>
+<script src="globe.js?v=6"></script>
 <script>
 (function () {
   function q(name) {
@@ -192,7 +192,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   var room = q('r'), next = q('n'), src = q('s'), theme = q('t'), what = q('x');
   if (what) $('what').innerHTML = esc(what);
   document.body.className = 't' + (/^[ABC]$/.test(theme) ? theme : 'A');
-  Globe($('globe'), 760);   // 3D globe (globe.js)
+  Globe($('globe'), 760, !/[?&]g3d=1/.test(location.search));   // globe on one 2D canvas (globe.js). The CSS 3D one (?g3d=1) stops the page's scripts on the lecture room players after ~15 s (clock frozen, 2026-11-29)
   if (room) $('room').innerHTML = esc(room);
   var nextMin = -1;
   if (/^\d{1,2}:\d{2}$/.test(next)) {
