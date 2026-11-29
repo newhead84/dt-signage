@@ -347,6 +347,8 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function cycle() {
     st.style.opacity = 1;
     if (ctx) enter(); else hello.style.opacity = 1;
+    // ?nofade=1 : the picture comes in once and stays (no scatter, no fade-out, no repeat) - for a screen where this page is the only item
+    if (/[?&]nofade=1/.test(location.search)) return;
     setTimeout(function () { if (ctx) exit(); }, Math.max(5, DUR - 3) * 1000);
     setTimeout(function () { st.style.opacity = 0; }, Math.max(6, DUR - 0.8) * 1000);
     setTimeout(cycle, DUR * 1000);
