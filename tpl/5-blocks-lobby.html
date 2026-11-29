@@ -36,8 +36,8 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
 @-webkit-keyframes jump { 0%, 10%, 100% { -webkit-transform: translateY(0); } 5% { -webkit-transform: translateY(-20px); } }
 @keyframes jump { 0%, 10%, 100% { transform: translateY(0); } 5% { transform: translateY(-20px); } }
 /* background shapes in the welcome block: turning quarter, level bars, a running stripe band, a disc sliding along the top */
-.A .q { left: 700px; top: 372px; width: 130px; height: 130px; border-radius: 130px 0 0 0; background: #ffc928; -webkit-animation-duration: 8s; animation-duration: 8s; }
-.A .bars { position: absolute; left: 868px; top: 372px; width: 130px; height: 130px; }
+.A .q { left: 736px; top: 384px; width: 118px; height: 118px; border-radius: 118px 0 0 0; background: #ffc928; -webkit-animation-duration: 8s; animation-duration: 8s; }
+.A .bars { position: absolute; left: 878px; top: 372px; width: 130px; height: 130px; }
 .A .bars i { position: absolute; bottom: 0; width: 20px; height: 130px; background: #ff5a36; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: lv 1.6s cubic-bezier(.6,0,.3,1) infinite alternate; animation: lv 1.6s cubic-bezier(.6,0,.3,1) infinite alternate; }
 @-webkit-keyframes lv { from { -webkit-transform: scaleY(.25); } to { -webkit-transform: scaleY(1); } } @keyframes lv { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 .A .strip { position: absolute; left: 0; top: 528px; width: 1040px; height: 32px; overflow: hidden; background: #141414; }
@@ -47,16 +47,21 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
 @-webkit-keyframes slide { from { -webkit-transform: translateX(80px); } to { -webkit-transform: translateX(930px); } } @keyframes slide { from { transform: translateX(80px); } to { transform: translateX(930px); } }
 /* a quarter disc turning in and out of each room block's corner */
 .rc:after { content: ''; position: absolute; right: 0; bottom: 0; width: 120px; height: 120px; border-radius: 120px 0 0 0; background: #ff5a36; -webkit-transform-origin: 100% 100%; transform-origin: 100% 100%; -webkit-animation: q4 10s cubic-bezier(.7,0,.2,1) infinite; animation: q4 10s cubic-bezier(.7,0,.2,1) infinite; }
-.rc.r1:after { background: #ffc928; -webkit-animation-duration: 7s; animation-duration: 7s; -webkit-animation-direction: reverse; animation-direction: reverse; }
+/* the lower block gets a corner triangle (a square turned 45 degrees, half off the corner) that swells, so the two blocks do not repeat the same shape */
+.rc.r1:after { background: #ffc928; right: -80px; bottom: -80px; width: 160px; height: 160px; border-radius: 0; -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; -webkit-animation: tri 5s ease-in-out infinite alternate; animation: tri 5s ease-in-out infinite alternate; }
+@-webkit-keyframes tri { from { -webkit-transform: rotate(45deg) scale(1); } to { -webkit-transform: rotate(45deg) scale(1.45); } } @keyframes tri { from { transform: rotate(45deg) scale(1); } to { transform: rotate(45deg) scale(1.45); } }
 .A { left: 0; top: 0; width: 1040px; height: 560px; background: #1d3fd0; color: #fff; }
-.A .h1 { position: absolute; left: 80px; top: 70px; font-size: 128px; font-weight: 800; letter-spacing: -4px; line-height: 1.2; white-space: nowrap; }
-.A .h2 { position: absolute; left: 80px; top: 236px; font-size: 104px; font-weight: 800; letter-spacing: -3px; line-height: 1.2; white-space: nowrap; color: #ffc928; }
-.A .date { position: absolute; left: 84px; top: 410px; font-size: 62px; font-weight: 600; white-space: nowrap; }
+.A .h1 { position: absolute; left: 80px; top: 62px; font-size: 116px; font-weight: 800; letter-spacing: -4px; line-height: 1.2; white-space: nowrap; }
+.A .h2 { position: absolute; left: 80px; top: 208px; font-size: 96px; font-weight: 800; letter-spacing: -3px; line-height: 1.2; white-space: nowrap; color: #ffc928; }
+.A .date { position: absolute; left: 84px; top: 346px; font-size: 54px; font-weight: 600; white-space: nowrap; }   /* weather line (wx.js) sits under it */
 .B { left: 0; top: 560px; width: 700px; height: 420px; background: #ffc928; }
 .B .clock { position: absolute; left: 60px; top: 0; line-height: 326px; font-size: 200px; font-weight: 800; white-space: nowrap; }
 .B .logo { position: absolute; left: 62px; top: 332px; width: 340px; height: auto; }
 .S { left: 700px; top: 560px; width: 340px; height: 420px; background: #141414; }
-.S .q { left: 80px; top: 34px; background: #ff5a36; -webkit-animation-duration: 13s; animation-duration: 13s; -webkit-animation-direction: reverse; animation-direction: reverse; }   /* the two quarters turn opposite ways at different speeds */
+/* under the yellow quarter of the welcome block: a square that turns to a diamond and back (not a second quarter, and not round like the seconds ball below it) */
+.S .q { left: 100px; top: 52px; width: 140px; height: 140px; border-radius: 0; background: #ff5a36; -webkit-animation: sq 6s cubic-bezier(.7,0,.2,1) infinite; animation: sq 6s cubic-bezier(.7,0,.2,1) infinite; }
+@-webkit-keyframes sq { 0%, 30% { -webkit-transform: rotate(0); } 50%, 80% { -webkit-transform: rotate(45deg); } 100% { -webkit-transform: rotate(90deg); } }
+@keyframes sq { 0%, 30% { transform: rotate(0); } 50%, 80% { transform: rotate(45deg); } 100% { transform: rotate(90deg); } }
 .S .ball { left: 100px; top: 250px; width: 140px; height: 140px; line-height: 140px; font-size: 74px; background: #f6f0e2; color: #141414; }
 
 #cards { position: absolute; left: 1040px; top: 0; width: 880px; height: 980px; }
@@ -83,7 +88,7 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
   <div class="blk S fb d2"><i class="q"></i><div class="ball"><span data-k="ss"></span></div></div>
   <div id="cards"></div>
 </div>
-<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script>
+<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script><script src="../wx.js?v=1" data-src="../data/weather.json" data-x="86" data-y="440" data-size="31" data-max="630" data-rows="1" data-mm="0" data-theme="clear"></script>
 <script>Lobby.split('h1', 0.5, 0.07, 2.6, 0.09); Lobby.split('h2', 0.95, 0.06, 3.2, 0.09); Lobby.start({});</script>
 </body>
 </html>

@@ -24,8 +24,8 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 .d1 { -webkit-animation-delay: .25s; animation-delay: .25s; } .d2 { -webkit-animation-delay: .5s; animation-delay: .5s; }
 @-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(36px); } to { opacity: 1; -webkit-transform: translateY(0); } } @keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
 
-.h1 { position: absolute; left: 96px; top: 56px; font-size: 112px; font-weight: 800; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; color: #fff; text-shadow: 0 0 14px #ff3df2, 0 0 44px rgba(255,61,242,.75); -webkit-animation: flick 7s linear infinite; animation: flick 7s linear infinite; }
-.h2 { position: absolute; left: 100px; top: 196px; font-size: 92px; font-weight: 600; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; color: #f1f0ff; text-shadow: 0 0 18px rgba(255,61,242,.45); }
+.h1 { position: absolute; left: 100px; top: 104px; font-size: 100px; font-weight: 800; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; color: #fff; text-shadow: 0 0 14px #ff3df2, 0 0 44px rgba(255,61,242,.75); -webkit-animation: flick 7s linear infinite; animation: flick 7s linear infinite; }
+.h2 { position: absolute; left: 104px; top: 228px; font-size: 82px; font-weight: 600; letter-spacing: -2px; line-height: 1.2; white-space: nowrap; color: #f1f0ff; text-shadow: 0 0 18px rgba(255,61,242,.45); }
 @-webkit-keyframes flick { 0%, 61%, 63%, 65%, 68%, 100% { opacity: 1; } 62% { opacity: .35; } 66% { opacity: .55; } }
 @keyframes flick { 0%, 61%, 63%, 65%, 68%, 100% { opacity: 1; } 62% { opacity: .35; } 66% { opacity: .55; } }
 /* welcome sign: the tubes switch on letter by letter, then a flicker runs through the letters now and then */
@@ -47,7 +47,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 @-webkit-keyframes rise2 { 0% { opacity: 0; -webkit-transform: translateY(0); } 10% { opacity: .7; } 80% { opacity: .5; } 100% { opacity: 0; -webkit-transform: translateY(-900px); } }
 @keyframes rise2 { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: .7; } 80% { opacity: .5; } 100% { opacity: 0; transform: translateY(-900px); } }
 @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } } @keyframes spin { to { transform: rotate(360deg); } }
-.gl { position: absolute; left: 90px; top: 392px; font-size: 248px; font-weight: 800; line-height: 1; white-space: nowrap; color: #e8fdff; text-shadow: 0 0 16px #29f0ff, 0 0 54px rgba(41,240,255,.7); }
+.gl { position: absolute; left: 96px; top: 446px; font-size: 220px; font-weight: 800; line-height: 1; white-space: nowrap; color: #e8fdff; text-shadow: 0 0 16px #29f0ff, 0 0 54px rgba(41,240,255,.7); }
 .gl .g { position: absolute; left: 0; top: 0; opacity: 0; text-shadow: none; }
 .gl .g1 { color: #ff3df2; -webkit-animation: g1 9s steps(1) infinite; animation: g1 9s steps(1) infinite; }
 .gl .g2 { color: #29f0ff; -webkit-animation: g2 9s steps(1) infinite; animation: g2 9s steps(1) infinite; }
@@ -55,12 +55,12 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 @keyframes g1 { 0%, 90% { opacity: 0; } 91% { opacity: .9; transform: translate(-14px, 6px); } 93% { opacity: .9; transform: translate(10px, -4px); } 95%, 100% { opacity: 0; } }
 @-webkit-keyframes g2 { 0%, 90% { opacity: 0; } 91% { opacity: .9; -webkit-transform: translate(14px, -6px); } 93% { opacity: .9; -webkit-transform: translate(-10px, 4px); } 95%, 100% { opacity: 0; } }
 @keyframes g2 { 0%, 90% { opacity: 0; } 91% { opacity: .9; transform: translate(14px, -6px); } 93% { opacity: .9; transform: translate(-10px, 4px); } 95%, 100% { opacity: 0; } }
-.ss { position: absolute; top: 410px; font-size: 96px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 18px rgba(255,225,77,.8); line-height: 1; }
-.date { position: absolute; left: 100px; top: 672px; font-size: 62px; font-weight: 600; color: #dcdcff; white-space: nowrap; }
+.ss { position: absolute; top: 462px; font-size: 86px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 18px rgba(255,225,77,.8); line-height: 1; }
+.date { position: absolute; left: 104px; top: 362px; font-size: 54px; font-weight: 600; color: #dcdcff; white-space: nowrap; }
 
-.logo { position: absolute; right: 90px; top: 40px; width: 410px; height: auto; }
-#cards { position: absolute; left: 1090px; top: 124px; width: 740px; }
-.rc { position: relative; height: 306px; margin-bottom: 24px; border: 3px solid #29f0ff; border-radius: 26px; background: rgba(8,6,26,.8); box-shadow: 0 0 34px rgba(41,240,255,.45), inset 0 0 30px rgba(41,240,255,.16); padding: 18px 40px 0; overflow: hidden; }
+.logo { position: absolute; right: 100px; top: 60px; width: 380px; height: auto; }
+#cards { position: absolute; left: 1100px; top: 156px; width: 720px; }
+.rc { position: relative; height: 288px; margin-bottom: 24px; border: 3px solid #29f0ff; border-radius: 26px; background: rgba(8,6,26,.8); box-shadow: 0 0 34px rgba(41,240,255,.45), inset 0 0 30px rgba(41,240,255,.16); padding: 18px 40px 0; overflow: hidden; }
 .rc.r1 { border-color: #ff3df2; box-shadow: 0 0 34px rgba(255,61,242,.45), inset 0 0 30px rgba(255,61,242,.16); }
 .rc .dot { position: absolute; left: 0; top: 0; width: 220px; height: 5px; border-radius: 0; background: -webkit-linear-gradient(left, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); -webkit-animation: chase 3.4s linear infinite; animation: chase 3.4s linear infinite; }
 .rc.r1 .dot { -webkit-animation-delay: -1.7s; animation-delay: -1.7s; }
@@ -70,8 +70,8 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 .rc .pl { position: absolute; right: 34px; top: 20px; font-size: 32px; font-weight: 800; border-radius: 14px; padding: 4px 24px; border: 3px solid #8f8aa8; color: #d8d5e6; }
 .rc.st-now .pl { border-color: #39ff9c; color: #d6ffe9; text-shadow: 0 0 14px #39ff9c; box-shadow: 0 0 18px rgba(57,255,156,.6), inset 0 0 14px rgba(57,255,156,.35); -webkit-animation: flick 7s linear -3s infinite; animation: flick 7s linear -3s infinite; }
 .rc.st-soon .pl { border-color: #ffe14d; color: #fff8cf; text-shadow: 0 0 14px #ffe14d; box-shadow: 0 0 18px rgba(255,225,77,.6), inset 0 0 14px rgba(255,225,77,.35); }
-.rc .tt { font-size: 52px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; max-height: 125px; overflow: hidden; word-break: keep-all; margin-top: 6px; }
-.rc .tm { font-size: 50px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 16px rgba(255,225,77,.5); line-height: 1.3; white-space: nowrap; margin-top: 2px; }
+.rc .tt { font-size: 48px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; max-height: 116px; overflow: hidden; word-break: keep-all; margin-top: 6px; }
+.rc .tm { font-size: 46px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 16px rgba(255,225,77,.5); line-height: 1.3; white-space: nowrap; margin-top: 2px; }
 .rc .nx { font-size: 28px; font-weight: 600; color: #c9c8ea; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rc .nx b { color: #fff; font-weight: 800; margin-right: 12px; }
 .rc.empty .tt { font-size: 48px; font-weight: 600; color: #c9c8ea; letter-spacing: -1px; margin-top: 46px; }
@@ -91,7 +91,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   <img class="logo rise" src="../img/slogan.png" alt="">
   <div id="cards" class="rise d2"></div>
 </div>
-<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script><script src="neon-floor.js?v=1"></script>
+<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script><script src="neon-floor.js?v=1"></script><script src="../wx.js?v=1" data-src="../data/weather.json" data-x="106" data-y="696" data-size="40" data-max="940" data-rows="1" data-mm="0" data-theme="clear"></script>
 <script>
 (function () {
   var $ = Lobby.$, sky = $('sky'), k, d;
@@ -101,7 +101,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     d.style.webkitAnimationDelay = (-(k * .37) % 3) + 's'; d.style.animationDelay = (-(k * .37) % 3) + 's';
     sky.appendChild(d);
   }
-  function place() { $('ss').style.left = (90 + $('gl').offsetWidth + 34) + 'px'; }
+  function place() { $('ss').style.left = (96 + $('gl').offsetWidth + 30) + 'px'; }
   Lobby.split('h1', 0.2, 0.12, 3, 0.4); Lobby.split('h2', 1.0, 0.08, 4.5, 0.3);
   NeonFloor($('floor'), 180);
   Lobby.start({});
