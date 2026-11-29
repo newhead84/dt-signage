@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Lobby Wall</title>
+<!--
+  1F lobby wall, right screen: ONE page that stays up and changes the look inside itself.
+  The look pages (lobby.html = 'basic', tpl/<name>-lobby.html) are shown in a frame that fills the window; when the
+  next look is due the frame goes dark, loads it and comes back slowly. The page itself never navigates: on the 1F
+  player a look page reached by navigation came up unscaled (2026-11-30), and every fresh load stutters - here the
+  stutter of a load happens in the dark.
+  Address: wall.html?dur=25&lite=a&nofade=1&soft=2.5#d=<base64url JSON { day, rooms, wx, rot }>
+    rot  { enabled, templates, fixed, peak: ['08:00-10:00', ...], peakMinutes, minutes }  (dt-config.json lobby.rotate)
+         fixed wins; else the look moves on every peakMinutes inside the peak hours and every minutes outside, and the
+         order starts one look further every day. No rule / not enabled = basic.
+    soft seconds of the fade-in (default 2.5). The rest of the query and the #d= data go on to the look page
+    (with nopick=1: the look is chosen here).
+  Time = the server clock (HTTP Date header). ES5 only.
+-->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+#f { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+<iframe id="f" scrolling="no" frameborder="0"></iframe>
+<script>
+(function () {
+  var S = location.search || '?dur=25', H = location.hash || '', f = document.getElementById('f');
+  var SOFT = +((/[?&]soft=([0-9.]+)/.exec(S) || [])[1] || 2.5);
+  var inner = S.replace(/([?&])soft=[0-9.]+&?/, '$1').replace(/[?&]$/, '');   // the frame page does not fade by itself
+  inner += (inner.indexOf('?') < 0 ? '?' : '&') + 'nopick=1';
+  var INL = null, shown = '', busy = false;
+  (function () {
+    var q = /[#&?]d=([A-Za-z0-9_\-]+)/.exec(H + '&' + S), s;
+    if (!q) return;
+    try { s = q[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; INL = JSON.parse(decodeURIComponent(escape(window.atob(s)))); } catch (e) { INL = null; }
+  })();
+  function hm(s) { var p = String(s).split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  function want(r, k) {
+    if (!r) return 'basic';
+    if (r.fixed) return String(r.fixed);
+    var names = r.templates || [], i, p, step = +r.minutes || 30, min = k.getUTCHours() * 60 + k.getUTCMinutes();
+    if (!r.enabled || !names.length) return 'basic';
+    for (i = 0; i < (r.peak || []).length; i++) { p = String(r.peak[i]).split('-'); if (min >= hm(p[0]) && min < hm(p[1])) step = +r.peakMinutes || 5; }
+    var day = Math.floor(k.getTime() / 86400000);   // k = Korea time held in a UTC date: whole days = the Korean calendar day
+    var w = String(names[(Math.floor(min / step) + day) % names.length]);
+    return /^[\w.\-]+$/.test(w) ? w : 'basic';
+  }
+  function fade(to, sec) { f.style.webkitTransition = 'opacity ' + sec + 's'; f.style.transition = 'opacity ' + sec + 's'; f.style.opacity = to; }
+  function put(w) {
+    if (busy || w === shown) return;
+    busy = true;
+    var first = !shown, done = false;
+    function up() { if (done) return; done = true; setTimeout(function () { fade(1, SOFT); busy = false; }, 1200); }
+    function load() {
+      shown = w;
+      f.onload = up;
+      setTimeout(up, 9000);   // a load that never reports still comes up
+      f.src = (w === 'basic' ? 'lobby.html' : 'tpl/' + w + '-lobby.html') + inner + H;
+    }
+    if (first) load(); else { fade(0, 0.9); setTimeout(load, 1000); }
+  }
+  function check() {
+    var k0 = new Date(new Date().getTime() + 9 * 3600000);
+    if (!INL || !INL.rot) { put('basic'); return; }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('HEAD', location.pathname + '?t=' + new Date().getTime(), true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        var d = Date.parse(x.getResponseHeader('Date') || '');
+        put(want(INL.rot, isNaN(d) ? k0 : new Date(d + 9 * 3600000)));
+      };
+      x.send(null);
+    } catch (e) { put(want(INL.rot, k0)); }
+  }
+  check();
+  setInterval(check, 20000);
+})();
+</script>
+</body>
+</html>
