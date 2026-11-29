@@ -15,6 +15,17 @@ var Lobby = (function () {
   function mins(hm) { var p = String(hm).split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
   var DEMO = /[?&]demo=1/.test(S), AT = /[?&]at=(\d\d):(\d\d)/.exec(S), DM = /[?&]dur=(\d+)/.exec(S), DUR = DM ? +DM[1] : 20;
   function now() { var d = new Date(new Date().getTime() + offset + 9 * 3600000); if (AT) d.setUTCHours(+AT[1], +AT[2]); return d; }
+  // #d=<base64url JSON { day, rooms, wx, rot }> : bookings and weather carried in the address (public copy of the pages, no data file)
+  var INL = null, NOFADE = /[?&]nofade=1/.test(S), SOFT = +((/[?&]soft=([0-9.]+)/.exec(S) || [])[1] || 0);
+  (function () {
+    var m = /[#&?]d=([A-Za-z0-9_\-]+)/.exec((location.hash || '') + '&' + S), s;
+    if (!m) return;
+    try {
+      s = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+      INL = JSON.parse(decodeURIComponent(escape(window.atob(s))));
+      window.WX_INLINE = INL.wx ? INL.wx : {};
+    } catch (e) { INL = null; }
+  })();
   function sync() {
     try {
       var x = new XMLHttpRequest(), t0 = new Date().getTime();
@@ -30,6 +41,7 @@ var Lobby = (function () {
   }
   function load() {
     if (DEMO) { data = demo(); render(); return; }
+    if (INL) { data = INL; render(); return; }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', '../data/lobby.json?t=' + new Date().getTime(), true);
@@ -81,8 +93,13 @@ var Lobby = (function () {
     var w = window.innerWidth || 960, h = window.innerHeight || 980, t = 'scale(' + (w / 1920).toFixed(4) + ',' + (h / 980).toFixed(4) + ')';
     stage.style.webkitTransform = t; stage.style.transform = t;
   }
+  // ?soft=<s>: slow fade-in (the start of the page is heavy for a player: let it happen in the dark).
+  // ?nofade=1: the picture comes in once and stays (the page is the only item of its screen; lobby-pick.js moves on to the next look)
+  function trans(s) { stage.style.webkitTransition = 'opacity ' + s + 's'; stage.style.transition = 'opacity ' + s + 's'; }
   function cycle() {
+    if (SOFT) { trans(SOFT); setTimeout(function () { trans(0.8); }, SOFT * 1000 + 200); }
     stage.style.opacity = 1;
+    if (NOFADE) return;
     setTimeout(function () { stage.style.opacity = 0; }, Math.max(6, DUR - 0.8) * 1000);
     setTimeout(cycle, DUR * 1000);
   }
@@ -103,7 +120,7 @@ var Lobby = (function () {
     document.getElementsByTagName('head')[0].appendChild(css);
     for (i = 0; i < els.length; i++) { k = els[i].getAttribute('data-k'); (binds[k] = binds[k] || []).push(els[i]); }
     fit(); window.onresize = fit;
-    stage.style.opacity = 0; setTimeout(cycle, 60);
+    stage.style.opacity = 0; setTimeout(cycle, SOFT ? 1500 : 60);
     sync(); setInterval(sync, 10 * 60 * 1000);
     load(); setInterval(load, 5 * 60 * 1000);
     tick(); setInterval(tick, 250);
