@@ -99,7 +99,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 @-webkit-keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
 @keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
 #pt { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; pointer-events: none; }
-#stage { -webkit-transition: opacity .8s; transition: opacity .8s; }
+#stage { opacity: 0; -webkit-transition: opacity .8s; transition: opacity .8s; }   /* dark from the first frame (it used to show for a moment and fade to black before fading in: a flash) */
 
 .today { position: absolute; left: 1000px; width: 830px; top: 270px; }
 .card { position: relative; background: rgba(12,10,32,.78); border: 2px solid rgba(255,255,255,.16); border-radius: 26px; padding: 22px 32px 24px 42px; margin-bottom: 20px; overflow: hidden; }
@@ -344,7 +344,12 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     if (t > 2.8) { ctx.clearRect(0, 0, SW * Q, SH * Q); mode = ''; return; }
     raf(stepOut);
   }
+  // ?soft=<seconds> : the page waits in black a moment longer and then fades in over that many seconds, so that the
+  // stutter of a player that has just opened the page (1F: videos playing next to it) happens in the dark
+  var SOFT = +((/[?&]soft=([0-9.]+)/.exec(location.search) || [])[1] || 0);
+  function trans(s) { st.style.webkitTransition = 'opacity ' + s + 's'; st.style.transition = 'opacity ' + s + 's'; }
   function cycle() {
+    if (SOFT) { trans(SOFT); setTimeout(function () { trans(0.8); }, SOFT * 1000 + 200); }
     st.style.opacity = 1;
     if (ctx) enter(); else hello.style.opacity = 1;
     // ?nofade=1 : the picture comes in once and stays (no scatter, no fade-out, no repeat) - for a screen where this page is the only item
@@ -359,7 +364,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     cycle();
   }
   st.style.opacity = 0;
-  setTimeout(function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else setTimeout(start, 900); }, 150);
+  setTimeout(function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else setTimeout(start, 900); }, SOFT ? 1500 : 150);
 })();
 </script>
 </body>
