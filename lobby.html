@@ -213,7 +213,10 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     var st = $('stage'), t = 'scale(' + (w / 1920).toFixed(4) + ',' + (h / 980).toFixed(4) + ')';   // fill the area: the 1F wall stretches the device picture 2x wide, so a 960-wide area shows as 1920
     st.style.webkitTransform = t; st.style.transform = t;
   }
-  fit(); window.onresize = fit; Globe($('globe'), 690);   // in the background, faint
+  // ?lite=g : no globe, ?lite=a : no moving aurora lights (ga = both) for devices whose player cannot hold the full page
+  var LITE = (/[?&]lite=(\w+)/.exec(location.search) || [])[1] || '', k2, au;
+  if (LITE.indexOf('a') >= 0) { au = $('bg').children; for (k2 = 0; k2 < au.length; k2++) if (/(^| )au( |$)/.test(au[k2].className)) { au[k2].style.webkitAnimation = 'none'; au[k2].style.animation = 'none'; } }
+  fit(); window.onresize = fit; if (LITE.indexOf('g') < 0) Globe($('globe'), 690);   // in the background, faint
   sync(); setInterval(sync, 10 * 60 * 1000);
   load(); setInterval(load, 5 * 60 * 1000);
   tick(); setInterval(tick, 250);
