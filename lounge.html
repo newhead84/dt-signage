@@ -28,7 +28,8 @@ iframe { position: absolute; left: 0; width: 1920px; border: 0; margin: 0; paddi
   }
   fit(); window.onresize = fit;
   var S = location.search || '?dur=20', dm = /[?&]demo=1/.test(S);
-  $('a').src = 'lobby.html' + S;
+  // &rot=<minutes> : the look changes every that many minutes (wall.html does it inside its own frame); else the basic look
+  $('a').src = (/[?&]rot=\d+/.test(S) ? 'wall.html' : 'lobby.html') + S;
   // &tsp=<px per second> : speed of the news band (ticker.html sp, default 100)
   var sp = /[?&]tsp=(\d+)/.exec(S), tq = [];
   if (dm) tq.push('demo=1'); if (sp) tq.push('sp=' + sp[1]);
