@@ -19,3 +19,5 @@ Four other looks for the same two screens. Each file draws both: the idle screen
 Font: Paperlogy (Copyright © 2024 PT&), SIL Open Font License 1.1, full text in `fonts/OFL.txt`.
 
 Which look is shown: room screens get their address from `dt-run.ps1` (`web.rotate` in `dt-config.json`: `basic` = `index.html` / `room.html`, other names = `tpl/<name>.html`; a new look every 30 minutes, or one pinned look). The 1F lobby playlist always opens `lobby.html`; `lobby-pick.js` (on every lobby page) reads `rot` in `data/lobby.json` (`lobby.rotate`) and moves on to the look that is due (faster steps in the peak hours, the `&v=2` copy one look ahead). `?nopick=1` or `?demo=` shows a page as it is.
+
+`lounge.html` is the same picture for one unsplit 1920 x 1080 screen (B1 lounge): the lobby page (1920 x 980) over the news band (`ticker.html`, 1920 x 100), two frames in one stage. The Neon grid floor is drawn by `tpl/neon-floor.js` with 2D transforms only (a CSS 3D plane does not show on the devices' remote capture).

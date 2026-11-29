@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KSA Lobby 2 Editorial</title>
 <!-- 1F lobby screen in the look of template 2 "Editorial": large welcome type rising word by word, rolling clock digits,
-     rooms in ruled columns, a calm foot line (or ?b=t: today's timetable strip). Data and rules in lobby-common.js.
+     rooms in ruled columns, a calm foot line. Data and rules in lobby-common.js.
      Old Android WebView: ES5, transform/opacity animations only. Font: Paperlogy (SIL OFL 1.1). -->
 <style>
 @font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
@@ -75,23 +75,11 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
 .rc .nx b { color: #121212; font-weight: 800; margin-right: 12px; }
 .rc.empty .tt { font-size: 46px; font-weight: 600; color: #5c594f; letter-spacing: -1px; }
 
-/* bottom: no moving band (the news ticker runs right under this screen). Default: a calm foot line. ?b=t: today's timetable strip instead. */
+/* bottom: no moving band (the news ticker runs right under this screen). A calm foot line. */
 .foot { position: absolute; left: 90px; top: 894px; width: 1740px; height: 60px; border-top: 4px solid #121212; }
 .foot .l { position: absolute; right: 0; top: 20px; margin-right: -7px; font-size: 28px; font-weight: 800; letter-spacing: 7px; white-space: nowrap; }
 .foot .r { position: absolute; right: 0; top: 13px; font-size: 34px; font-weight: 800; white-space: nowrap; }
 .ba .clock { top: 512px; font-size: 290px; } .ba .ss { top: 538px; font-size: 100px; } .ba .bgw { top: 500px; height: 370px; } .ba .stamp { top: 706px; } .ba .rc { height: 340px; }
-.bt .foot { display: none; }
-.tl { display: none; position: absolute; left: 90px; top: 826px; width: 1740px; height: 140px; border-top: 4px solid #121212; }
-.bt .tl { display: block; }
-.tl .c2 { position: absolute; left: 0; top: 12px; font-size: 30px; font-weight: 800; color: #e4002b; white-space: nowrap; }
-.tl .rl { position: absolute; left: 0; font-size: 26px; font-weight: 800; line-height: 32px; white-space: nowrap; }
-.tl .ax { position: absolute; left: 290px; top: 0; width: 1440px; height: 140px; }
-.tl .hh { position: absolute; top: 12px; width: 60px; margin-left: -30px; text-align: center; font-size: 24px; font-weight: 800; color: #5c594f; }
-.tl .tk { position: absolute; top: 46px; width: 2px; margin-left: -1px; height: 88px; background: rgba(18,18,18,.14); }
-.tl .bar { position: absolute; height: 30px; background: #121212; }
-.tl .bar.on { background: #e4002b; }
-.tl .now { position: absolute; top: 40px; width: 4px; margin-left: -2px; height: 98px; background: #121212; box-shadow: 0 0 0 3px #f2eee3; }
-.tl .now:after { content: ''; position: absolute; left: -8px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: #e4002b; -webkit-animation: pulse 2s ease-in-out infinite; animation: pulse 2s ease-in-out infinite; }
 @-webkit-keyframes run { from { -webkit-transform: translateX(0); } to { -webkit-transform: translateX(-50%); } } @keyframes run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 </style>
 </head>
@@ -108,27 +96,12 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
   <div class="cap">오늘의 일정</div>
   <div id="cards" class="rise"></div>
   <div class="foot"><div class="l">KOREAN STANDARDS ASSOCIATION</div></div>
-  <div class="tl" id="tl"></div>
 </div>
 <script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script>
 <script>
 (function () {
-  var $ = Lobby.$, esc = Lobby.esc, BT = /[?&]b=t/.test(location.search);
-  $('stage').className = BT ? 'bt' : 'ba';
-  // ?b=t: today's timetable (08 to 19 h): one row per room, a bar per booking, the one in progress in red, a red line at "now"
-  function tl(rs) {
-    if (!BT) return;
-    var H0 = 8, H1 = 19, W = 1440, h = '<div class="c2">오늘 시간표</div>', a = '', i, k, x, w, it, cur = rs.length ? rs[0].cur : 0;
-    function px(m) { return Math.max(0, Math.min(W, Math.round((m - H0 * 60) / ((H1 - H0) * 60) * W))); }
-    function mm(t) { var p = String(t).split(':'); return +p[0] * 60 + +p[1]; }
-    for (i = H0; i <= H1; i++) a += '<div class="hh" style="left:' + px(i * 60) + 'px">' + (i < 10 ? '0' : '') + i + '</div><div class="tk" style="left:' + px(i * 60) + 'px"></div>';
-    for (i = 0; i < rs.length && i < 2; i++) {
-      h += '<div class="rl" style="top:' + (54 + i * 44) + 'px">' + esc(String(rs[i].label).replace(/^\S+층\s*/, '')) + '</div>';
-      for (k = 0; k < rs[i].items.length; k++) { it = rs[i].items[k]; x = px(mm(it.s)); w = Math.max(6, px(mm(it.e)) - x); a += '<div class="bar' + (mm(it.s) <= cur && cur < mm(it.e) ? ' on' : '') + '" style="left:' + x + 'px;top:' + (55 + i * 44) + 'px;width:' + w + 'px"></div>'; }
-    }
-    if (cur >= H0 * 60 && cur <= H1 * 60) a += '<div class="now" style="left:' + px(cur) + 'px"></div>';
-    $('tl').innerHTML = h + '<div class="ax">' + a + '</div>';
-  }
+  var $ = Lobby.$, esc = Lobby.esc;
+  $('stage').className = 'ba';
   function roll(el, text) {
     var i, cs = el.childNodes, c, sp, old;
     if (cs.length !== text.length) { el.innerHTML = ''; for (i = 0; i < text.length; i++) { c = document.createElement('span'); c.className = 'c' + (text.charAt(i) === ':' ? ' cn' : ''); c._ch = ''; el.appendChild(c); } cs = el.childNodes; }
@@ -140,7 +113,7 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     }
   }
   function place() { $('ss').style.left = (76 + $('clk').offsetWidth + 36) + 'px'; }
-  Lobby.start({ render: tl, set: function (el, k, v) { if (el.className === 'od') { roll(el, v); return true; } return false; } });
+  Lobby.start({ set: function (el, k, v) { if (el.className === 'od') { roll(el, v); return true; } return false; } });
   place(); setTimeout(place, 700); setTimeout(place, 2500);
 })();
 </script>

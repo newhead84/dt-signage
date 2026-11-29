@@ -8,7 +8,7 @@
   Template 3 "Neon": night sign. Motion = a perspective grid floor running towards the viewer, neon tube flicker,
   a short glitch on the clock, a light running along the frame and level bars while a booking is in progress.
   Draws both the idle screen and the booking screen, query in common.js.
-  Old Android WebView: ES5, -webkit- prefixes, transform/opacity animations only (CSS 3D, no WebGL). Font: Paperlogy (SIL OFL 1.1).
+  Old Android WebView: ES5, -webkit- prefixes, 2D transform/opacity animations only (no CSS 3D: not drawn on the devices, no WebGL). Font: Paperlogy (SIL OFL 1.1).
 -->
 <style>
 @font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts/Paperlogy-4Regular.ttf') format('truetype'); }
@@ -25,15 +25,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 @-webkit-keyframes tw { 50% { opacity: .15; } } @keyframes tw { 50% { opacity: .15; } }
 
 /* grid floor */
-.floor { position: absolute; left: 0; width: 1920px; overflow: hidden; -webkit-perspective: 520px; perspective: 520px; -webkit-perspective-origin: 50% 0; perspective-origin: 50% 0; }
-.floor .pl { position: absolute; left: -1040px; top: 0; width: 4000px; height: 1200px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; -webkit-transform: rotateX(74deg); transform: rotateX(74deg); overflow: hidden; }
-.floor .mv { position: absolute; left: 0; top: -100px; width: 4000px; height: 1400px;
-  background-image: -webkit-linear-gradient(top, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), -webkit-linear-gradient(left, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
-  background-image: linear-gradient(180deg, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), linear-gradient(90deg, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
-  -webkit-background-size: 100px 100px; background-size: 100px 100px;
-  -webkit-animation: floor 1.6s linear infinite; animation: floor 1.6s linear infinite; }
-@-webkit-keyframes floor { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(100px); } }
-@keyframes floor { from { transform: translateY(0); } to { transform: translateY(100px); } }
+.floor { position: absolute; left: 0; width: 1920px; overflow: hidden; }   /* lines: neon-floor.js (2D, no CSS 3D) */
 .floor .fade { position: absolute; left: 0; top: 0; width: 1920px; height: 100%; background: -webkit-linear-gradient(top, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); background: linear-gradient(180deg, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); }
 .hz { position: absolute; left: 0; width: 1920px; height: 4px; background: -webkit-linear-gradient(left, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); background: linear-gradient(90deg, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); box-shadow: 0 0 30px 6px rgba(255,61,242,.55); }
 .m-idle .floor { top: 800px; height: 280px; } .m-idle .hz { top: 798px; }
@@ -112,7 +104,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 <body>
 <div id="stage">
   <div id="sky"></div>
-  <div class="floor"><div class="pl"><div class="mv"></div></div><div class="fade"></div></div><div class="hz"></div>
+  <div class="floor" id="floor"><div class="fade"></div></div><div class="hz"></div>
 
   <div id="v-idle">
     <div class="room pink rise" data-k="room"></div>
@@ -145,7 +137,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     <div class="nbar"><i data-bar></i></div>
   </div>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=4"></script><script src="neon-floor.js?v=1"></script>
 <script>
 (function () {
   var $ = Sig.$, sky = $('sky'), k, d;
@@ -156,6 +148,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     if (k % 5 === 0) { d.style.width = '6px'; d.style.height = '6px'; }
     sky.appendChild(d);
   }
+  NeonFloor($('floor'), Sig.mode === 'room' ? 190 : 280);
   function place() {
     if (Sig.mode !== 'room') return;
     var x = 100 + $('sign').offsetWidth + 36;

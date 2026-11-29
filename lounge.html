@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KSA Lounge</title>
+<!--
+  B1 lounge screen (one 1920 x 1080 screen, not split): the same picture as the right screen of the 1F wall =
+  the lobby page (1920 x 980, lobby.html, which moves on to the look that is due: lobby-pick.js) over the news band
+  (1920 x 100, ticker.html). Two frames in a fixed stage scaled to the window; the query (?dur=20) goes to the lobby page.
+-->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+iframe { position: absolute; left: 0; width: 1920px; border: 0; margin: 0; padding: 0; background: #0b0a1a; }
+#a { top: 0; height: 980px; } #b { top: 980px; height: 100px; }
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="a" scrolling="no" frameborder="0"></iframe><iframe id="b" scrolling="no" frameborder="0"></iframe></div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function fit() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 1920, h = window.innerHeight || document.documentElement.clientHeight || 1080;
+    var t = 'scale(' + (w / 1920).toFixed(4) + ',' + (h / 1080).toFixed(4) + ')', st = $('stage');
+    st.style.webkitTransform = t; st.style.transform = t;
+  }
+  fit(); window.onresize = fit;
+  var S = location.search || '?dur=20', dm = /[?&]demo=1/.test(S);
+  $('a').src = 'lobby.html' + S;
+  $('b').src = 'ticker.html' + (dm ? '?demo=1' : '');
+})();
+</script>
+</body>
+</html>

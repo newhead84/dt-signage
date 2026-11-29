@@ -17,13 +17,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 #stage div, #stage span, #stage i { -webkit-box-sizing: border-box; box-sizing: border-box; }
 .star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #cfe9ff; -webkit-animation: tw 3s ease-in-out infinite; animation: tw 3s ease-in-out infinite; }
 @-webkit-keyframes tw { 50% { opacity: .15; } } @keyframes tw { 50% { opacity: .15; } }
-.floor { position: absolute; left: 0; top: 800px; width: 1920px; height: 180px; overflow: hidden; -webkit-perspective: 520px; perspective: 520px; -webkit-perspective-origin: 50% 0; perspective-origin: 50% 0; }
-.floor .pl { position: absolute; left: -1040px; top: 0; width: 4000px; height: 1200px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; -webkit-transform: rotateX(74deg); transform: rotateX(74deg); overflow: hidden; }
-.floor .mv { position: absolute; left: 0; top: -100px; width: 4000px; height: 1400px;
-  background-image: -webkit-linear-gradient(top, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), -webkit-linear-gradient(left, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
-  background-image: linear-gradient(180deg, rgba(255,61,242,.85) 0px, rgba(255,61,242,.85) 3px, rgba(0,0,0,0) 3px), linear-gradient(90deg, rgba(41,240,255,.7) 0px, rgba(41,240,255,.7) 3px, rgba(0,0,0,0) 3px);
-  -webkit-background-size: 100px 100px; background-size: 100px 100px; -webkit-animation: floor 1.6s linear infinite; animation: floor 1.6s linear infinite; }
-@-webkit-keyframes floor { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(100px); } } @keyframes floor { from { transform: translateY(0); } to { transform: translateY(100px); } }
+.floor { position: absolute; left: 0; top: 800px; width: 1920px; height: 180px; overflow: hidden; }   /* lines: neon-floor.js (2D, no CSS 3D) */
 .floor .fade { position: absolute; left: 0; top: 0; width: 1920px; height: 100%; background: -webkit-linear-gradient(top, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); background: linear-gradient(180deg, #150a2c 0%, rgba(21,10,44,.25) 45%, rgba(21,10,44,0) 100%); }
 .hz { position: absolute; left: 0; top: 798px; width: 1920px; height: 4px; background: -webkit-linear-gradient(left, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); background: linear-gradient(90deg, rgba(41,240,255,0), #29f0ff 20%, #ff3df2 80%, rgba(255,61,242,0)); box-shadow: 0 0 30px 6px rgba(255,61,242,.55); }
 .rise { opacity: 0; -webkit-animation: rise .9s ease-out forwards; animation: rise .9s ease-out forwards; }
@@ -89,7 +83,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   <div class="shoot" style="top:260px"></div><div class="shoot" style="top:520px;-webkit-animation-delay:-3s;animation-delay:-3s"></div><div class="shoot" style="top:120px;-webkit-animation-delay:-5.5s;animation-delay:-5.5s"></div>
   <div class="dm" style="left:1014px"><i></i></div><div class="dm p" style="left:1014px;-webkit-animation-delay:-7s;animation-delay:-7s"><i></i></div><div class="dm" style="left:1846px;-webkit-animation-delay:-9s;animation-delay:-9s"><i></i></div><div class="dm p" style="left:8px;-webkit-animation-delay:-11s;animation-delay:-11s"><i></i></div>
   <div class="sun"></div><div class="sun b"></div>
-  <div class="floor"><div class="pl"><div class="mv"></div></div><div class="fade"></div></div><div class="hz"></div>
+  <div class="floor" id="floor"><div class="fade"></div></div><div class="hz"></div>
   <div class="h1" id="h1">한국표준협회</div><div class="h2" id="h2">방문을 환영합니다</div>
   <div class="gl" id="gl"><span data-k="clk"></span><span class="g g1" data-k="clk"></span><span class="g g2" data-k="clk"></span></div>
   <div class="ss" id="ss" data-k="ss"></div>
@@ -97,7 +91,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   <img class="logo rise" src="../img/slogan.png" alt="">
   <div id="cards" class="rise d2"></div>
 </div>
-<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script>
+<script src="../lobby-pick.js?v=1"></script><script src="lobby-common.js?v=7"></script><script src="neon-floor.js?v=1"></script>
 <script>
 (function () {
   var $ = Lobby.$, sky = $('sky'), k, d;
@@ -109,6 +103,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   }
   function place() { $('ss').style.left = (90 + $('gl').offsetWidth + 34) + 'px'; }
   Lobby.split('h1', 0.2, 0.12, 3, 0.4); Lobby.split('h2', 1.0, 0.08, 4.5, 0.3);
+  NeonFloor($('floor'), 180);
   Lobby.start({});
   place(); setTimeout(place, 700); setTimeout(place, 2500);
 })();
