@@ -172,16 +172,21 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
       x.send(null);
     } catch (e) { }
   }
+  // no data yet (lobby.json not read): room cards with a neutral line after a few seconds, and a new try every 15 s
+  var WAIT = { nodata: 1, rooms: [{ label: '지하1층 강의실 1-2' }, { label: '4층 국제회의실' }] }, retry = null;
+  function again() { if (!retry && (!data || data.nodata)) retry = setTimeout(function () { retry = null; load(); }, 15000); }
   function load() {
+    if (/[?&]nodata=1/.test(location.search)) { data = WAIT; render(); return; }   // preview of the no-data state
     if (DEMO) { data = demo(); render(); return; }
     if (INL) { data = INL; render(); return; }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', 'data/lobby.json?t=' + new Date().getTime(), true);
-      x.onreadystatechange = function () { if (x.readyState !== 4 || x.status !== 200) return; try { data = JSON.parse(x.responseText); render(); } catch (e) { } };
+      x.onreadystatechange = function () { if (x.readyState !== 4) return; if (x.status !== 200) { again(); return; } try { data = JSON.parse(x.responseText); render(); } catch (e) { again(); } };
       x.send(null);
-    } catch (e) { }
+    } catch (e) { again(); }
   }
+  setTimeout(function () { if (!data) { data = WAIT; render(); } }, 6000);
 
   // one card per room: what is on now (or next today) and the next two after it
   function render() {
@@ -197,6 +202,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
         if (mins(it.s) <= cur && !on) on = it; else rest.push(it);
       }
       var main = on || rest.shift();
+      if (data.nodata) { html += '<div class="card empty"><div class="where">' + esc(r.label) + '</div><div class="what">예약 정보를 불러오고 있습니다</div></div>'; continue; }
       html += '<div class="card' + (main ? '' : ' empty') + '"><div class="where">' + esc(r.label) + (main ? '<em>' + esc(main.s) + ' ~ ' + esc(main.e) + '</em>' : '') + '</div>';
       html += '<span class="pill ' + (on ? 'now">진행 중' : main ? 'soon">예정' : list.length ? 'none">종료' : 'none">예약 없음') + '</span>';
       if (main) {

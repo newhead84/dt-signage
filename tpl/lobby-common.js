@@ -39,15 +39,20 @@ var Lobby = (function () {
       { label: '지하1층 강의실 1-2', items: [{ s: '09:00', e: '18:00', title: '(예시) 품질경영 실무자 교육' }] },
       { label: '4층 국제회의실', items: [{ s: '10:00', e: '12:00', title: '(예시) 표준화 전문위원회' }, { s: '14:00', e: '16:00', title: '(예시) 협력사 간담회' }, { s: '16:30', e: '18:00', title: '(예시) 부서 업무 회의' }] } ] };
   }
+  // No data yet (lobby.json not read: server busy, file missing): after a few seconds draw the room blocks with a neutral line
+  // instead of leaving the card area empty (5 Blocks showed a black right half), and try again every 15 s until it comes.
+  var WAIT = { nodata: 1, rooms: [{ label: '지하1층 강의실 1-2' }, { label: '4층 국제회의실' }] }, retry = null;
+  function again() { if (!retry && (!data || data.nodata)) retry = setTimeout(function () { retry = null; load(); }, 15000); }
   function load() {
+    if (/[?&]nodata=1/.test(S)) { data = WAIT; render(); return; }   // preview of the no-data state
     if (DEMO) { data = demo(); render(); return; }
     if (INL) { data = INL; render(); return; }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', '../data/lobby.json?t=' + new Date().getTime(), true);
-      x.onreadystatechange = function () { if (x.readyState !== 4 || x.status !== 200) return; try { data = JSON.parse(x.responseText); render(); } catch (e) { } };
+      x.onreadystatechange = function () { if (x.readyState !== 4) return; if (x.status !== 200) { again(); return; } try { data = JSON.parse(x.responseText); render(); } catch (e) { again(); } };
       x.send(null);
-    } catch (e) { }
+    } catch (e) { again(); }
   }
   // one block per room: what is on now (or next today) and the one after it
   function rooms() {
@@ -57,6 +62,7 @@ var Lobby = (function () {
       var r = rs[i], list = stale ? [] : (r.items || []), on = null, rest = [];
       for (k = 0; k < list.length; k++) { var it = list[k]; if (mins(it.e) <= cur) continue; if (mins(it.s) <= cur && !on) on = it; else rest.push(it); }
       var main = on || rest.shift();
+      if (data.nodata) { out.push({ label: r.label, state: 'none', stText: '', items: [], cur: cur, main: null, next: null, S: -1, E: -1, f: 0, title: '예약 정보를 불러오고 있습니다' }); continue; }
       out.push({ label: r.label, state: on ? 'now' : main ? 'soon' : list.length ? 'done' : 'none', stText: on ? '진행 중' : main ? '예정' : list.length ? '종료' : '예약 없음',
         items: list, cur: cur, main: main || null, next: rest[0] || null, S: main ? mins(main.s) : -1, E: main ? mins(main.e) : -1,
         f: on ? (cur - mins(on.s)) / Math.max(1, mins(on.e) - mins(on.s)) : 0,
@@ -69,7 +75,7 @@ var Lobby = (function () {
     var rs = rooms(), h = '', i, r, box = $('cards');
     for (i = 0; i < rs.length; i++) {
       r = rs[i];
-      h += '<div class="rc r' + i + ' st-' + r.state + (r.main ? '' : ' empty') + '"><i class="dot"></i><div class="lb">' + esc(r.label) + '</div><span class="pl">' + r.stText + '</span>' +
+      h += '<div class="rc r' + i + ' st-' + r.state + (r.main ? '' : ' empty') + '"><i class="dot"></i><div class="lb">' + esc(r.label) + '</div>' + (r.stText ? '<span class="pl">' + r.stText + '</span>' : '') +
         (r.main ? '<div class="tm">' + tm(r.main.s + ' ~ ' + r.main.e) + '</div>' : '') + '<div class="tt">' + esc(r.title) + '</div>' +
         (r.next ? '<div class="nx"><b>다음 ' + tm(r.next.s) + '</b>' + esc(r.next.title) + '</div>' : '') + '</div>';
     }
@@ -123,6 +129,7 @@ var Lobby = (function () {
     stage.style.opacity = 0; setTimeout(cycle, SOFT ? 1500 : 60);
     sync(); setInterval(sync, 10 * 60 * 1000);
     load(); setInterval(load, 5 * 60 * 1000);
+    setTimeout(function () { if (!data) { data = WAIT; render(); } }, 6000);
     tick(); setInterval(tick, 250);
   };
   return api;
