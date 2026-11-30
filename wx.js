@@ -60,8 +60,12 @@
   }
   // the grade as a badge in the grade's own colour
   function badge(g) { return '<span style="display:inline-block;background:' + g[1] + ';color:#fff;font-size:.82em;font-weight:800;line-height:1.5;padding:0 .55em;border-radius:.4em;margin-left:.4em;vertical-align:.06em">' + g[0] + '</span>'; }
+  // readings can come from the page address (#d=, public copy): only numbers and plain text ever reach the HTML
+  function num(v) { var n = Math.round(+v); return v === null || v === '' || !isFinite(n) ? null : n; }
+  function txt(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ''); }
   function draw(w, nowMs) {
     var b = box(); if (!b) return;
+    if (w) { w = { t: num(w.t), tmn: num(w.tmn), tmx: num(w.tmx), pm10: num(w.pm10), pm25: num(w.pm25), sky: num(w.sky), pty: num(w.pty), at: w.at, dustAt: w.dustAt, label: txt(w.label), day: w.day }; }
     var a = '', d = '', okW = w && w.t != null && (DEMO || INL || nowMs - ms(w.at) < 2 * 3600000), okD = w && (DEMO || INL || nowMs - ms(w.dustAt) < 3 * 3600000);
     if (okW) {
       var k = sky(w), hr = nowMs ? new Date(nowMs + 9 * 3600000).getUTCHours() : 12;
