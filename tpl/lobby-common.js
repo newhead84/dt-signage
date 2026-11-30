@@ -54,19 +54,31 @@ var Lobby = (function () {
       x.send(null);
     } catch (e) { again(); }
   }
+  // time of a booking on the card. Over more days (dt-run New-Event): ds / de = real start / end with dates
+  // (14:00 ~ 12/1(화) 11:00), u = last day of a booking with the same hours every day (09:00 ~ 18:00 · 12/1까지)
+  function span(it) { return (it.ds || it.s) + ' ~ ' + (it.de || it.e) + (it.u ? ' · ' + it.u + '까지' : ''); }
+  // the same for the card: dates, 'tomorrow' and 'until' in smaller letters (.tx) so the line keeps to its width
+  function spanHtml(it, pre) {
+    function t(s) { return tm(s).replace(/(\d+\/\d+\([^)]*\))/g, '<span class="tx">$1</span>'); }
+    return (pre ? '<span class="tx">' + pre + ' </span>' : '') + t(it.ds || it.s) + ' ~ ' + t(it.de || it.e) + (it.u ? '<span class="tx"> · ' + esc(it.u) + '까지</span>' : '');
+  }
   // one block per room: what is on now (or next today) and the one after it
   function rooms() {
     var n = now(), cur = n.getUTCHours() * 60 + n.getUTCMinutes(), out = [], rs = (data && data.rooms) || [], i, k;
     var today = n.getUTCFullYear() + '-' + pad(n.getUTCMonth() + 1) + '-' + pad(n.getUTCDate()), stale = !!(data && data.day) && data.day !== today;
     for (i = 0; i < rs.length; i++) {
       var r = rs[i], list = stale ? [] : (r.items || []), on = null, rest = [];
-      for (k = 0; k < list.length; k++) { var it = list[k]; if (mins(it.e) <= cur) continue; if (mins(it.s) <= cur && !on) on = it; else rest.push(it); }
+      var goes = null;
+      for (k = 0; k < list.length; k++) { var it = list[k]; if (mins(it.e) <= cur) { if (it.c) goes = it; continue; } if (mins(it.s) <= cur && !on) on = it; else rest.push(it); }
       var main = on || rest.shift();
+      // a booking on more days whose hours today are over: 'tomorrow 09:00', not 'ended'
+      if (!main && goes && !data.nodata) { out.push({ label: r.label, state: 'soon', stText: '내일 계속', items: list, cur: cur, main: goes, next: null, S: -1, E: -1, f: 0,
+        title: goes.title, when: '내일 ' + span(goes), whenHtml: spanHtml(goes, '내일') }); continue; }
       if (data.nodata) { out.push({ label: r.label, state: 'none', stText: '', items: [], cur: cur, main: null, next: null, S: -1, E: -1, f: 0, title: '예약 정보를 불러오고 있습니다' }); continue; }
       out.push({ label: r.label, state: on ? 'now' : main ? 'soon' : list.length ? 'done' : 'none', stText: on ? '진행 중' : main ? '예정' : list.length ? '종료' : '예약 없음',
         items: list, cur: cur, main: main || null, next: rest[0] || null, S: main ? mins(main.s) : -1, E: main ? mins(main.e) : -1,
         f: on ? (cur - mins(on.s)) / Math.max(1, mins(on.e) - mins(on.s)) : 0,
-        title: main ? main.title : (list.length ? '오늘 일정이 모두 끝났습니다' : '오늘은 예약이 없습니다') });
+        title: main ? main.title : (list.length ? '오늘 일정이 모두 끝났습니다' : '오늘은 예약이 없습니다'), when: main ? span(main) : '', whenHtml: main ? spanHtml(main) : '' });
     }
     return out;
   }
@@ -76,7 +88,7 @@ var Lobby = (function () {
     for (i = 0; i < rs.length; i++) {
       r = rs[i];
       h += '<div class="rc r' + i + ' st-' + r.state + (r.main ? '' : ' empty') + '"><i class="dot"></i><div class="lb">' + esc(r.label) + '</div>' + (r.stText ? '<span class="pl">' + r.stText + '</span>' : '') +
-        (r.main ? '<div class="tm">' + tm(r.main.s + ' ~ ' + r.main.e) + '</div>' : '') + '<div class="tt">' + esc(r.title) + '</div>' +
+        (r.main ? '<div class="tm">' + r.whenHtml + '</div>' : '') + '<div class="tt">' + esc(r.title) + '</div>' +
         (r.next ? '<div class="nx"><b>다음 ' + tm(r.next.s) + '</b>' + esc(r.next.title) + '</div>' : '') + '</div>';
     }
     if (box && h !== lastHtml) { box.innerHTML = h; lastHtml = h; }   // only when something changed, so entrance animations do not replay every minute
@@ -122,7 +134,7 @@ var Lobby = (function () {
   api.start = function (o) {
     opt = o || {}; stage = $('stage');
     var css = document.createElement('style'), els = stage.querySelectorAll('[data-k]'), i, k;
-    css.innerHTML = '.cl{font-style:normal;display:inline-block;margin:0 .045em}#stage{-webkit-transition:opacity .8s;transition:opacity .8s}#stage *:after,#stage *:before{-webkit-box-sizing:border-box;box-sizing:border-box}';
+    css.innerHTML = '.cl{font-style:normal;display:inline-block;margin:0 .045em}.tx{font-size:.6em;font-weight:600;letter-spacing:0}#stage{-webkit-transition:opacity .8s;transition:opacity .8s}#stage *:after,#stage *:before{-webkit-box-sizing:border-box;box-sizing:border-box}';
     document.getElementsByTagName('head')[0].appendChild(css);
     for (i = 0; i < els.length; i++) { k = els[i].getAttribute('data-k'); (binds[k] = binds[k] || []).push(els[i]); }
     fit(); window.onresize = fit;

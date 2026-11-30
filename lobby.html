@@ -107,6 +107,8 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   background: -webkit-linear-gradient(top, #ffc233, #ff4f8b, #6a5cff); background: linear-gradient(180deg, #ffc233, #ff4f8b, #6a5cff); }
 .card .where { font-size: 34px; font-weight: 600; color: #c4c8d4; white-space: nowrap; }
 .card .where em { font-style: normal; color: #ffc233; margin-left: 18px; }
+.card .where em.long { display: block; margin: 4px 0 0; }   /* booking over more days: the longer time on its own line */
+.card .where .tx { font-size: .72em; font-weight: 600; }
 .card .pill { position: absolute; right: 28px; top: 20px; font-size: 30px; font-weight: 800; border-radius: 36px; padding: 4px 24px; }
 .pill.now { background: #3ddc84; color: #04150b; } .pill.soon { background: #ffc233; color: #1c1300; } .pill.none { background: rgba(255,255,255,.16); color: #d0d4db; }
 .card .what { font-size: 46px; font-weight: 800; line-height: 1.22; margin-top: 6px; max-height: 113px; overflow: hidden; word-break: keep-all; letter-spacing: -1px; }
@@ -196,15 +198,19 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
     var today = n.getUTCFullYear() + '-' + pad(n.getUTCMonth() + 1) + '-' + pad(n.getUTCDate()), stale = !!data.day && data.day !== today;
     for (i = 0; i < rooms.length; i++) {
       var r = rooms[i], list = stale ? [] : (r.items || []), on = null, rest = [];
+      var goes = null;   // a booking on more days whose hours today are over: 'tomorrow', not 'ended'
       for (k = 0; k < list.length; k++) {
         var it = list[k];
-        if (mins(it.e) <= cur) continue;
+        if (mins(it.e) <= cur) { if (it.c) goes = it; continue; }
         if (mins(it.s) <= cur && !on) on = it; else rest.push(it);
       }
-      var main = on || rest.shift();
+      var main = on || rest.shift(), later = !main && goes;
+      if (later) main = goes;
       if (data.nodata) { html += '<div class="card empty"><div class="where">' + esc(r.label) + '</div><div class="what">예약 정보를 불러오고 있습니다</div></div>'; continue; }
-      html += '<div class="card' + (main ? '' : ' empty') + '"><div class="where">' + esc(r.label) + (main ? '<em>' + esc(main.s) + ' ~ ' + esc(main.e) + '</em>' : '') + '</div>';
-      html += '<span class="pill ' + (on ? 'now">진행 중' : main ? 'soon">예정' : list.length ? 'none">종료' : 'none">예약 없음') + '</span>';
+      // over more days (dt-run New-Event): ds / de real start / end with dates, u last day of a booking with the same hours every day
+      html += '<div class="card' + (main ? '' : ' empty') + '"><div class="where">' + esc(r.label) + (main ? '<em' + (later || main.ds || main.u ? ' class="long"' : '') + '>' + (later ? '<span class="tx">내일 </span>' : '') + esc(main.ds || main.s).replace(/(\d+\/\d+\([^)]*\))/, '<span class="tx">$1</span>') + ' ~ ' +
+        esc(main.de || main.e).replace(/(\d+\/\d+\([^)]*\))/, '<span class="tx">$1</span>') + (main.u ? '<span class="tx"> · ' + esc(main.u) + '까지</span>' : '') + '</em>' : '') + '</div>';
+      html += '<span class="pill ' + (on ? 'now">진행 중' : later ? 'soon">내일 계속' : main ? 'soon">예정' : list.length ? 'none">종료' : 'none">예약 없음') + '</span>';
       if (main) {
         html += '<div class="what">' + esc(main.title) + '</div>';
         for (k = 0; k < rest.length && k < 1; k++) html += '<div class="then"><b>' + esc(rest[k].s) + '</b>' + esc(rest[k].title) + '</div>';
