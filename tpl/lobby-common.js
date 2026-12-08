@@ -92,6 +92,7 @@ var Lobby = (function () {
         (r.next ? '<div class="nx"><b>다음 ' + tm(r.next.s) + '</b>' + esc(r.next.title) + '</div>' : '') + '</div>';
     }
     if (box && h !== lastHtml) { box.innerHTML = h; lastHtml = h; }   // only when something changed, so entrance animations do not replay every minute
+    if (box && window.Fit) Fit.cards(box, '.tt', '.nx', 34, 22);      // every minute: fonts may load after the first draw
     if (opt.render) opt.render(rs);
   }
   function tick() {
@@ -143,6 +144,7 @@ var Lobby = (function () {
     load(); setInterval(load, 5 * 60 * 1000);
     setTimeout(function () { if (!data) { data = WAIT; render(); } }, 6000);
     tick(); setInterval(tick, 250);
+    setTimeout(render, 1500); setTimeout(render, 4000);   // fit the cards again once the fonts are in
   };
   return api;
 })();

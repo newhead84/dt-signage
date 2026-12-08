@@ -130,7 +130,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 
 <div class="today in d2"><div id="cards"></div></div></div>
 
-<script src="lobby-pick.js?v=2"></script><script src="globe.js?v=6"></script><script src="wx.js?v=3" data-right="90" data-y="170" data-size="42" data-max="830" data-rows="1" data-mm="0" data-theme="clear"></script><script>
+<script src="fit.js?v=1"></script><script src="lobby-pick.js?v=2"></script><script src="globe.js?v=6"></script><script src="wx.js?v=3" data-right="90" data-y="170" data-size="42" data-max="830" data-rows="1" data-mm="0" data-theme="clear"></script><script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -190,6 +190,8 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   }
   setTimeout(function () { if (!data) { data = WAIT; render(); } }, 6000);
 
+  // titles whole (smaller, balanced), the next line smaller before "…" (fit.js)
+  function fitCards() { Fit.cards($('cards'), '.what', '.then', 34, 22); }
   // one card per room: what is on now (or next today) and the next two after it
   function render() {
     if (!data) return;
@@ -218,6 +220,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
       html += '</div>';
     }
     $('cards').innerHTML = html;
+    fitCards(); setTimeout(fitCards, 1200); setTimeout(fitCards, 3500);   // again once the bold font is in (it loads when first used)
   }
 
   function tick() {

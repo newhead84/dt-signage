@@ -97,8 +97,8 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
 #v-room .D { left: 1100px; top: 800px; width: 560px; height: 280px; }
 #v-room .D .lab { left: 44px; top: 24px; }
 #v-room .D .mg { position: absolute; left: 44px; top: 78px; width: 490px; }
-#v-room .D .mg div { font-size: 48px; font-weight: 600; line-height: 1.25; word-break: break-all; max-height: 110px; overflow: hidden; }
-#v-room .D .mg div + div { font-size: 78px; font-weight: 800; letter-spacing: -1px; white-space: nowrap; }
+#v-room .D .mg div { font-size: 48px; font-weight: 600; line-height: 1.2; white-space: nowrap; word-break: keep-all; }
+#v-room .D .mg div + div { font-size: 78px; font-weight: 800; letter-spacing: -1px; line-height: 1.16; }
 #v-room .E { left: 1660px; top: 800px; width: 260px; height: 280px; }
 #v-room .E .q { left: 30px; top: 40px; width: 200px; height: 200px; border-radius: 200px 0 0 0; background: #141414; }
 #v-room .E .bars { left: 30px; top: 58px; width: 200px; height: 200px; display: none; }
@@ -120,7 +120,7 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="blk red C fr d2">
       <div class="lab">다음 예약</div>
       <div class="next" data-if="next" data-k="next"></div>
-      <div class="nt" data-if="next" data-k="nextTitle"></div>
+      <div id="nt" class="nt" data-if="next" data-k="nextTitle"></div>
       <div class="left" data-if="next" data-k="left"></div>
       <div class="none" data-ifnot="next">예정된 예약 없음</div>
     </div>
@@ -135,20 +135,30 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
       <div class="tag" id="tag" data-k="st"></div><div class="remain" id="remain" data-k="remain"></div>
       <div class="tbox"><div class="title" id="title" data-k="title"></div></div>
     </div>
-    <div class="blk blue C fl d3" id="cblk"><div class="lab">시간</div><div class="when" id="when" data-k="when"></div><div class="nx" data-k="nx"></div></div>
-    <div class="blk red D fb d3"><div class="lab">담당</div><div class="mg" data-k="mgrV"></div></div>
+    <div class="blk blue C fl d3" id="cblk"><div class="lab">시간</div><div class="when" id="when" data-k="when"></div><div class="nx" id="nxl" data-k="nx"></div></div>
+    <div class="blk red D fb d3"><div class="lab">담당</div><div class="mg" id="mg" data-k="mgrV"></div></div>
     <div class="blk yel E fr d4"><i class="q"></i></div>
     <div class="prog"><i data-bar></i></div>
   </div>
 </div>
-<script src="common.js?v=4"></script>
+<script src="../fit.js?v=1"></script><script src="common.js?v=5"></script>
 <script>
 (function () {
   var $ = Sig.$, esc = Sig.esc, TWO = /~\s*\d+\/\d+/.test(Sig.P.d || '');   // a period over several days: two lines
   function place() { if (Sig.mode === 'room') $('remain').style.left = (80 + $('tag').offsetWidth + 34) + 'px'; }
+  // manager block (490 wide): department one line, smaller if long, two lines at "&"/space only below 36px; the name big.
+  // A department alone (no "/name") takes the big line. Never broken inside a word (12-08: "...표준센" / "터").
+  function mgr() {
+    var mg = $('mg'), dv = mg && mg.getElementsByTagName('div'), p = Fit.mgr(Sig.V.mgrV);
+    if (!dv || dv.length < 2) return;
+    if (p.d) { Fit.words(dv[0], p.d, 490, 48, 36, true); dv[0].style.display = ''; }
+    else { dv[0].innerHTML = ''; dv[0].style.display = 'none'; }
+    Fit.words(dv[1], p.n, 490, 78, p.d ? 50 : 44, !p.d);
+    mg.style.top = Math.max(66, Math.min(78, 268 - mg.offsetHeight)) + 'px';   // block is 280 high, label above
+  }
   Sig.start({
     set: function (el, k, v) {
-      if (k === 'mgrV') { var p = String(v).split('/'); el.innerHTML = p.length > 1 ? '<div>' + esc(p.slice(0, -1).join('/')) + '</div><div>' + esc(p[p.length - 1]) + '</div>' : '<div></div><div>' + esc(v) + '</div>'; return true; }
+      if (k === 'mgrV') { el.innerHTML = '<div></div><div></div>'; mgr(); return true; }
       if (k === 'st' && Sig.mode === 'idle') { el.innerHTML = esc(v).replace(' ', '<br>'); return true; }
       if (k === 'clk') { el.innerHTML = '<span class="pop">' + Sig.tm(v) + '</span>'; return true; }
       if (k === 'when' && TWO) { var p = String(v).split(/\s*~\s*/); el.innerHTML = Sig.tm(p[0] + ' ~') + '<br>' + Sig.tm(p.slice(1).join(' ~ ')); return true; }
@@ -156,11 +166,12 @@ body { color: #141414; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     },
     state: function () { setTimeout(place, 0); },
     layout: function () {
-      if (Sig.mode !== 'room') return;
-      var t = $('title'), nx = !!Sig.V.nx; Sig.fitText(t, 440, 176, 70, 6);
+      if (Sig.mode !== 'room') { Fit.box($('nt'), 32); return; }
+      var t = $('title'), nx = !!Sig.V.nx; Sig.fitTitle(t, 440, 176, 70, 6);
       t.style.top = Math.max(0, Math.round((440 - t.offsetHeight) / 2)) + 'px';
       $('cblk').className = 'blk blue C fl d3' + (nx ? '' : ' nonx') + (TWO ? ' two' : '');
       Sig.fitLine($('when'), 960, TWO ? (nx ? 60 : 82) : 100, 40);
+      mgr(); if (nx) Fit.line($('nxl'), 28);
       place();
     }
   });

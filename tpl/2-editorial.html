@@ -118,7 +118,7 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="rule r2"></div>
     <div class="lab">다음 예약</div>
     <div class="next" data-if="next" data-k="next"></div>
-    <div class="nt" data-if="next" data-k="nextTitle"></div>
+    <div id="nt" class="nt" data-if="next" data-k="nextTitle"></div>
     <div class="left" data-if="next" data-k="left"></div>
     <div class="none" data-ifnot="next">예정된 예약 없음</div>
     <div class="foot"><span data-k="how"></span><b data-k="ask"></b></div>
@@ -135,13 +135,13 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="rule r2"></div>
     <div class="lab l1">시간</div><div class="when" id="when" data-k="when"></div>
     <div class="rule v r3"></div>
-    <div class="lab l2">담당</div><div class="mgr" data-k="mgrV"></div>
-    <div class="nx" data-k="nx"></div>
+    <div class="lab l2">담당</div><div class="mgr" id="mgr" data-k="mgrV"></div>
+    <div class="nx" id="nxl" data-k="nx"></div>
   </div>
 
   <div class="band"><div class="prog" id="prog" data-bar></div><div class="run" id="run"></div></div>
 </div>
-<script src="common.js?v=4"></script>
+<script src="../fit.js?v=1"></script><script src="common.js?v=5"></script>
 <script>
 (function () {
   var $ = Sig.$, esc = Sig.esc;
@@ -172,6 +172,16 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     for (i = 0; i < ws.length; i++) h += '<span class="w"><span style="-webkit-animation-delay:' + (.25 + i * .12) + 's;animation-delay:' + (.25 + i * .12) + 's">' + esc(ws[i]) + '</span></span>';
     $('title').innerHTML = h;
   }
+  // manager box 660 x 104: "부서/이름" on one line if it fits at 40px or more, else department and name on two lines
+  // (the slash dropped), smaller as needed. Before 12-08 a long department pushed the name below the box and cut it.
+  function mgr() {
+    var el = $('mgr'), p = Fit.mgr(Sig.V.mgrV), rows;
+    if (!el || !p.n) return;
+    if (Fit.lines(el, [p.d ? p.d + '/' + p.n : p.n], 660, 50, 40, 104)) return;
+    rows = p.d ? [p.d, p.n] : (Fit.split(p.n) || [p.n]);
+    if (Fit.lines(el, rows, 660, 50, 30, 104)) return;
+    if (p.d) Fit.lines(el, (Fit.split(p.d) || [p.d]).concat(p.n), 660, 34, 24, 104);
+  }
   if (Sig.mode === 'idle') $('prog').style.display = 'none'; else title(Sig.P.x || '');
   Sig.start({
     set: function (el, k, v) {
@@ -180,10 +190,11 @@ body { color: #121212; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     },
     state: band,
     layout: function () {
-      if (Sig.mode !== 'room') return;
-      var t = $('title'), fs = Sig.fitText(t, 380, 172, 70, 6);
+      if (Sig.mode !== 'room') { Fit.box($('nt'), 32); return; }
+      var t = $('title'), fs = Sig.fitTitle(t, 380, 172, 70, 6);
       t.style.top = Math.max(0, Math.round((380 - t.offsetHeight) / 2)) + 'px';
       Sig.fitLine($('when'), 1000, 88, 44);
+      mgr(); if (Sig.V.nx) Fit.line($('nxl'), 26);
       $('remain').style.left = (90 + $('tag').offsetWidth + 34) + 'px';
     }
   });

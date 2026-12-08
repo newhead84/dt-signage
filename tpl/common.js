@@ -95,8 +95,14 @@ var Sig = (function () {
   }
   // largest font size (max..min) at which el is no taller than boxH; el needs a fixed width
   api.fitText = function (el, boxH, max, min, step) {
-    var fs = max; el.style.fontSize = fs + 'px';
+    var fs = max; el.style.width = ''; el.style.marginLeft = ''; el.style.fontSize = fs + 'px';   // width back first (Fit.balance narrows it)
     while (fs > min && el.offsetHeight > boxH) { fs -= (step || 4); el.style.fontSize = fs + 'px'; }
+    return fs;
+  };
+  // title: largest size that fits, then lines balanced (no lonely last word), see ../fit.js
+  api.fitTitle = function (el, boxH, max, min, step) {
+    var fs = api.fitText(el, boxH, max, min, step);
+    if (window.Fit) Fit.balance(el);
     return fs;
   };
   // largest font size at which a one-line el (white-space: nowrap, width auto) is no wider than maxW

@@ -178,7 +178,7 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 <div class="foot in d4"><span id="how"></span><span class="r">문의: 회원홍보자산실</span></div>
 
 </div>
-<script src="globe.js?v=6"></script>
+<script src="fit.js?v=1"></script><script src="globe.js?v=6"></script>
 <script>
 (function () {
   function q(name) {
@@ -191,6 +191,9 @@ body { background: #0a1c36; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   var room = q('r'), next = q('n'), src = q('s'), theme = q('t'), what = q('x');
   if (what) $('what').innerHTML = esc(what);
+  // next title: smaller until no line is hidden by the two-line box, lines balanced (fit.js); again after the fonts load
+  function fitWhat() { if (what) Fit.box($('what'), 34); }
+  fitWhat(); setTimeout(fitWhat, 700); setTimeout(fitWhat, 2500);
   document.body.className = 't' + (/^[ABC]$/.test(theme) ? theme : 'A');
   Globe($('globe'), 760, !/[?&]g3d=1/.test(location.search));   // globe on one 2D canvas (globe.js). The CSS 3D one (?g3d=1) stops the page's scripts on the lecture room players after ~15 s (clock frozen, 2026-11-29)
   if (room) $('room').innerHTML = esc(room);

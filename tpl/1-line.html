@@ -97,7 +97,7 @@ body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
 #v-room .title { position: absolute; left: 0; top: 0; width: 1760px; text-align: center; font-weight: 800; line-height: 1.15; letter-spacing: -4px; word-break: keep-all; }
 #v-room .wrow { position: absolute; left: 80px; top: 636px; width: 1760px; text-align: center; white-space: nowrap; }
 #v-room .when { display: inline-block; font-size: 72px; font-weight: 800; color: #c8440a; letter-spacing: 0; line-height: 1.25; white-space: nowrap; }
-#v-room .mgr { position: absolute; left: 80px; width: 1760px; text-align: center; top: 762px; font-size: 44px; font-weight: 600; color: #2c384d; white-space: nowrap; }
+#v-room .mgr { position: absolute; left: 80px; width: 1760px; text-align: center; top: 762px; font-size: 44px; font-weight: 600; color: #2c384d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -111,7 +111,7 @@ body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="ss" id="ss" data-k="ss"></div>
     <div class="nl rise d2">다음 예약</div>
     <div class="next rise d2" data-if="next" data-k="next"></div>
-    <div class="nt rise d3" data-if="next" data-k="nextTitle"></div>
+    <div id="nt" class="nt rise d3" data-if="next" data-k="nextTitle"></div>
     <div class="none rise d2" data-ifnot="next">예정된 예약 없음</div>
     <div class="left" data-if="next" data-k="left"></div>
     <div class="foot"><span data-k="how"></span><span class="r" data-k="ask"></span></div>
@@ -122,7 +122,7 @@ body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="strow"><div class="pill rise d1" id="pill"><i></i><span data-k="st"></span></div><div class="remain" id="remain" data-k="remain"></div></div>
     <div class="tbox rise d2"><div class="title" id="title" data-k="title"></div></div>
     <div class="wrow rise d3"><div class="when" id="when" data-k="when"></div></div>
-    <div class="mgr rise d3" data-k="mgr"></div>
+    <div class="mgr rise d3" id="mgr" data-k="mgr"></div>
   </div>
 
   <div id="dg">
@@ -131,10 +131,10 @@ body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     <div class="stn s0" id="s0"></div><div class="stn s1" id="s1"></div><div class="stn s2 n2" id="s2" data-if="next"></div>
     <div class="mk" id="mk"><i></i><b>지금</b></div>
     <div class="lb l0" id="lb0"></div><div class="lb" id="lb1"></div>
-    <div class="lb2 n2" id="lb2" data-if="next"><div class="a">다음<span data-k="next"></span></div><div class="b" data-k="nextTitle"></div></div>
+    <div class="lb2 n2" id="lb2" data-if="next"><div class="a">다음<span data-k="next"></span></div><div class="b" id="nxl" data-k="nextTitle"></div></div>
   </div>
 </div>
-<script src="common.js?v=4"></script>
+<script src="../fit.js?v=1"></script><script src="common.js?v=5"></script>
 <script>
 (function () {
   var $ = Sig.$, P = Sig.P, room = Sig.mode === 'room', hm = /^\d{1,2}:\d{2}$/;
@@ -164,10 +164,11 @@ body { color: #0f1b2d; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic'
     },
     layout: function () {
       if (room) {
-        var t = $('title'); Sig.fitText(t, 312, 164, 70, 6);
+        var t = $('title'); Sig.fitTitle(t, 312, 164, 70, 6);
         t.style.top = Math.max(0, Math.round((340 - t.offsetHeight) / 2)) + 'px';
         Sig.fitLine($('when'), 1760, 72, 44);
-      } else $('ss').style.left = (70 + $('clock').offsetWidth + 44) + 'px';
+        Fit.line($('mgr'), 32); if (Sig.V.next) Fit.line($('nxl'), 24);
+      } else { $('ss').style.left = (70 + $('clock').offsetWidth + 44) + 'px'; Fit.box($('nt'), 32); }
     }
   });
 })();

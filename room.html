@@ -75,7 +75,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 .title { position: absolute; left: 0; right: 0; bottom: 0; font-weight: 800; line-height: 1.18; letter-spacing: -2px; word-break: keep-all; }
 .title .shine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
 .when { position: absolute; left: 110px; top: 760px; font-size: 72px; font-weight: 800; color: #ffc233; letter-spacing: -1px; }
-.mgr { position: absolute; left: 110px; top: 870px; font-size: 48px; font-weight: 600; color: #d7dae3; }
+.mgr { position: absolute; left: 110px; top: 870px; font-size: 48px; font-weight: 600; color: #d7dae3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar { position: absolute; left: 110px; right: 110px; bottom: 70px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
 .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; -webkit-transform-origin: 0 0; transform-origin: 0 0;
   background: -webkit-linear-gradient(left, #ffc233, #ff4f8b, #6a5cff); background: linear-gradient(90deg, #ffc233, #ff4f8b, #6a5cff); -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
@@ -98,7 +98,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 <div class="side in d4"><div class="clk" id="clk"></div><div class="nx" id="nx"></div></div>
 <div class="bar in d4" id="bar"><i id="barI"></i></div>
 </div>
-<script>
+<script src="fit.js?v=1"></script><script>
 (function () {
   function $(id) { return document.getElementById(id); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search); if (!m) return ''; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; } }
@@ -124,13 +124,19 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     }
   })();
   // largest title size (96..150px) that fits the box in at most 3 lines
-  (function () {
-    var t = $('title'), box = t.parentNode, fs = 150;
-    t.style.fontSize = fs + 'px';
+  // again after the fonts load (700 ms, 2.5 s). Lines balanced, the next line and the manager line smaller before cut (fit.js)
+  function layout() {
+    var t = $('title'), box = t.parentNode, fs = 150, mg = $('mgr'), side = $('nx').parentNode;
+    t.style.width = ''; t.style.fontSize = fs + 'px';
     while (fs > 64 && t.offsetHeight > box.offsetHeight) { fs -= 6; t.style.fontSize = fs + 'px'; }
+    Fit.balance(t);
     // centred in the box, so a one-line title does not sit low next to the date
     t.style.bottom = 'auto'; t.style.top = Math.max(0, Math.round((box.offsetHeight - t.offsetHeight) / 2)) + 'px';
-  })();
+    if (P.n && P.y) Fit.line($('nx'), 28);
+    mg.style.maxWidth = Math.max(700, side.offsetLeft - 150) + 'px';   // the clock and next line sit at the right of the same rows
+    Fit.line(mg, 36);
+  }
+  layout(); setTimeout(layout, 700); setTimeout(layout, 2500);
   function fit() {
     var w = window.innerWidth || 1920, h = window.innerHeight || 1080, k = Math.min(w / 1920, h / 1080), st = $('stage');
     var tf = 'translate(' + Math.round((w - 1920 * k) / 2) + 'px,' + Math.round((h - 1080 * k) / 2) + 'px) scale(' + k + ')';

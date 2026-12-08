@@ -96,7 +96,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
 @keyframes chase2 { from { transform: translateX(-260px); } to { transform: translateX(1720px); } }
 @-webkit-keyframes draw { from { -webkit-transform: scaleX(0); } to { -webkit-transform: scaleX(1); } } @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 #v-room .when { position: absolute; left: 100px; top: 678px; font-size: 80px; font-weight: 800; color: #ffe14d; text-shadow: 0 0 20px rgba(255,225,77,.55); letter-spacing: 0; line-height: 1.2; white-space: nowrap; }
-#v-room .mgr { position: absolute; left: 100px; top: 790px; font-size: 50px; font-weight: 600; color: #e6e6ff; white-space: nowrap; }
+#v-room .mgr { position: absolute; left: 100px; top: 790px; max-width: 1720px; font-size: 50px; font-weight: 600; color: #e6e6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #v-room .nx { position: absolute; right: 100px; top: 800px; max-width: 800px; font-size: 36px; font-weight: 600; color: #c9c8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #v-room .nbar { left: 100px; top: 1010px; width: 1720px; height: 16px; border-radius: 8px; background: rgba(6,5,13,.85); border: 1px solid rgba(255,255,255,.3); }
 </style>
@@ -115,7 +115,7 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     <div class="card rise d2"><i class="chase"></i>
       <div class="lab">다음 예약</div>
       <div class="next cyan" data-if="next" data-k="next"></div>
-      <div class="nt" data-if="next" data-k="nextTitle"></div>
+      <div id="nt" class="nt" data-if="next" data-k="nextTitle"></div>
       <div class="left" data-if="next" data-k="left"></div>
       <div class="nbar" data-if="next"><i data-bar></i></div>
       <div class="none" data-ifnot="next">예정된 예약 없음</div>
@@ -132,12 +132,12 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
     <div class="tbox rise d1"><div class="title" id="title" data-k="title"></div></div>
     <div class="ul"><i></i></div>
     <div class="when" id="when" data-k="when"></div>
-    <div class="mgr" data-k="mgr"></div>
-    <div class="nx" data-k="nx"></div>
+    <div class="mgr" id="mgr" data-k="mgr"></div>
+    <div class="nx" id="nxl" data-k="nx"></div>
     <div class="nbar"><i data-bar></i></div>
   </div>
 </div>
-<script src="common.js?v=4"></script><script src="neon-floor.js?v=1"></script>
+<script src="../fit.js?v=1"></script><script src="common.js?v=5"></script><script src="neon-floor.js?v=1"></script>
 <script>
 (function () {
   var $ = Sig.$, sky = $('sky'), k, d;
@@ -158,10 +158,13 @@ body { color: #fff; font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', s
   Sig.start({
     state: function () { setTimeout(place, 0); },
     layout: function () {
-      if (Sig.mode !== 'room') return;
-      var t = $('title'); Sig.fitText(t, 350, 150, 64, 6);
+      if (Sig.mode !== 'room') { Fit.box($('nt'), 32); return; }
+      var t = $('title'), nx = $('nxl'); Sig.fitTitle(t, 350, 150, 64, 6);
       t.style.top = Math.max(0, Math.round((350 - t.offsetHeight) / 2)) + 'px';
       Sig.fitLine($('when'), 1720, 80, 44);
+      if (Sig.V.nx) Fit.line(nx, 28);
+      $('mgr').style.maxWidth = (Sig.V.nx ? Math.max(600, nx.offsetLeft - 140) : 1720) + 'px';   // same row as the next line
+      Fit.line($('mgr'), 36);
       place();
     }
   });
