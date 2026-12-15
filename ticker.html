@@ -51,7 +51,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
   // sx: horizontal squeeze for walls that stretch the picture (1F: two screens show the 1920 picture 3840 wide -> sx=0.5)
   // sp: speed in px per second as seen on the screen (default 100)
   function num(n, d) { var m = new RegExp('[?&]' + n + '=([0-9.]+)').exec(location.search); return m ? parseFloat(m[1]) : d; }
-  var DEMO = /[?&]demo=1/.test(location.search), SX = num('sx', 1), SPEED = num('sp', 100);
+  var DEMO = /[?&]demo=1/.test(location.search), SX = num('sx', 1), SPEED = num('sp', 100), PF = num('pf', 0), EV = Math.max(1, Math.round(num('ev', 1)));
   var news = [], sig = '', H = 0, styleEl = null, lastW = 0, lastH = 0;
 
   // all sizes from the band height; line-height = band height so every glyph shares one baseline
@@ -81,7 +81,29 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
       '@keyframes mv { from { transform: translate3d(0,0,0); } to { transform: translate3d(-' + w + 'px,0,0); } }';
     document.getElementsByTagName('head')[0].appendChild(styleEl);
     run.style.webkitAnimation = 'none'; run.style.animation = 'none'; void run.offsetWidth;
+    if (PF > 0) { fx = 0; fn = 0; place(); if (!fOn) { fOn = true; raf(frame); } return; }
     run.style.webkitAnimation = 'mv ' + dur.toFixed(1) + 's linear infinite'; run.style.animation = 'mv ' + dur.toFixed(1) + 's linear infinite';
+  }
+  // ?pf=<screen px per frame>[&ev=<every n frames>]: frame-locked mode. The band moves the same whole number of the
+  // player's own pixels on every (n-th) frame instead of a time-based glide. A time-based 1.5 px a frame comes out as
+  // 1, 2, 1, 2 px steps, and the 1F wall shows every player pixel 2 wide, so the text visibly lurches (2026-12-16).
+  // At 60 Hz: pf=1 -> 60 player px/s (1F wall 120), pf=2 -> 120 (wall 240), pf=3&ev=2 -> 90 (wall 180, even 30 Hz steps).
+  var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  var fx = 0, fn = 0, fOn = false;
+  function place() {
+    var run = $('run'), px = Math.round(fx * SX) / SX, t = 'translate3d(' + px + 'px,0,0)';
+    run.style.webkitTransform = t; run.style.transform = t;
+  }
+  function frame() {
+    raf(frame);
+    if (!lastW) return;
+    if (++fn % EV) return;
+    fx -= PF / SX;
+    if (fx <= -lastW) {
+      fx += lastW;
+      if (waiting) { waiting = false; build(); return; }   // new headlines at the end of a lap
+    }
+    place();
   }
   // new headlines wait for the end of the current lap, so the band never jumps back mid-sentence
   var waiting = false;
@@ -93,6 +115,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
     if (first) { build(); return; }
     if (waiting) return;
     waiting = true;
+    if (PF > 0) return;   // frame-locked mode swaps them in frame()
     var run = $('run'), go = function () {
       run.removeEventListener('webkitAnimationIteration', go); run.removeEventListener('animationiteration', go);
       if (!waiting) return; waiting = false; build();
