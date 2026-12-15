@@ -17,17 +17,21 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: #fff; position: relative; }
 .band { position: absolute; left: 0; top: 0; right: 0; bottom: 0;
   background: -webkit-linear-gradient(left, #12152a 0%, #1a1233 50%, #12152a 100%); background: linear-gradient(90deg, #12152a 0%, #1a1233 50%, #12152a 100%); }
-.band:before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
-  background: -webkit-linear-gradient(left, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background: linear-gradient(90deg, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background-size: 200% 100%;
+/* colour line on top: the stripe moves with transform (GPU only). It used to animate background-position,
+   which repainted and re-rastered the band on every frame and made the headlines stutter on the set-top boxes. */
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; width: 400%; height: 100%; display: block;
+  background: -webkit-linear-gradient(left, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background: linear-gradient(90deg, #ffb800, #ff4f8b, #6a5cff, #00d1ff, #ffb800); background-size: 50% 100%;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
   -webkit-animation: flow 8s linear infinite; animation: flow 8s linear infinite; }
-@-webkit-keyframes flow { to { background-position: -200% 0; } }
-@keyframes flow { to { background-position: -200% 0; } }
+@-webkit-keyframes flow { from { -webkit-transform: translate3d(-50%,0,0); } to { -webkit-transform: translate3d(0,0,0); } }
+@keyframes flow { from { transform: translate3d(-50%,0,0); } to { transform: translate3d(0,0,0); } }
 .tag { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; color: #1c1300; font-weight: 800; white-space: nowrap; text-align: center; letter-spacing: .04em;
   background: -webkit-linear-gradient(left, #ffc233, #ff9a1f); background: linear-gradient(90deg, #ffc233, #ff9a1f); }
 .tag:after { content: ''; position: absolute; top: 0; bottom: 0; right: -40px; width: 40px;
   background: -webkit-linear-gradient(left, rgba(13,15,22,.9), rgba(13,15,22,0)); background: linear-gradient(90deg, rgba(13,15,22,.9), rgba(13,15,22,0)); }
 .view { position: absolute; top: 0; bottom: 0; right: 0; overflow: hidden; }
-.run { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; will-change: transform; }
+.run { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .run span { display: inline-block; vertical-align: top; }
 .run .dot { width: .26em; height: .26em; border-radius: 50%; background: #ffc233; margin: 0 1em; vertical-align: middle; }
 .run .src { color: #9aa3b5; }
@@ -36,6 +40,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
 <body>
 <div id="wrap" style="position:absolute;left:0;top:0;height:100%;-webkit-transform-origin:0 0;transform-origin:0 0">
 <div class="band"></div>
+<div class="bar"><i></i></div>
 <div class="tag" id="tag"><div id="tagIn">TODAY<br>NEWS</div></div>
 <div class="view" id="view"><div class="run" id="run"></div></div>
 </div>
@@ -47,7 +52,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
   // sp: speed in px per second as seen on the screen (default 100)
   function num(n, d) { var m = new RegExp('[?&]' + n + '=([0-9.]+)').exec(location.search); return m ? parseFloat(m[1]) : d; }
   var DEMO = /[?&]demo=1/.test(location.search), SX = num('sx', 1), SPEED = num('sp', 100);
-  var news = [], sig = '', H = 0, styleEl = null;
+  var news = [], sig = '', H = 0, styleEl = null, lastW = 0, lastH = 0;
 
   // all sizes from the band height; line-height = band height so every glyph shares one baseline
   function layout() {
@@ -69,6 +74,7 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
     var run = $('run');
     run.innerHTML = html + html;   // two copies: the loop is seamless
     var w = run.offsetWidth / 2, sp = SPEED * H / 100, dur = Math.max(10, w / sp);
+    lastW = w; lastH = H;
     if (styleEl) styleEl.parentNode.removeChild(styleEl);
     styleEl = document.createElement('style');
     styleEl.innerHTML = '@-webkit-keyframes mv { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(-' + w + 'px,0,0); } }' +
@@ -77,10 +83,27 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
     run.style.webkitAnimation = 'none'; run.style.animation = 'none'; void run.offsetWidth;
     run.style.webkitAnimation = 'mv ' + dur.toFixed(1) + 's linear infinite'; run.style.animation = 'mv ' + dur.toFixed(1) + 's linear infinite';
   }
+  // new headlines wait for the end of the current lap, so the band never jumps back mid-sentence
+  var waiting = false;
   function setNews(list) {
     var s = JSON.stringify(list);
     if (s === sig || !list.length) return;
-    sig = s; news = list; build();
+    var first = !news.length;
+    sig = s; news = list;
+    if (first) { build(); return; }
+    if (waiting) return;
+    waiting = true;
+    var run = $('run'), go = function () {
+      run.removeEventListener('webkitAnimationIteration', go); run.removeEventListener('animationiteration', go);
+      if (!waiting) return; waiting = false; build();
+    };
+    run.addEventListener('webkitAnimationIteration', go); run.addEventListener('animationiteration', go);
+  }
+  // rebuild (restart the lap) only when the measured width really changed, e.g. the font came in late
+  function rebuildIfChanged() {
+    if (!news.length) return;
+    var run = $('run'), w = run.offsetWidth / 2;
+    if (Math.abs(w - lastW) > 1 || lastH !== H) build();
   }
   function load() {
     // #n=<base64url of a UTF-8 JSON array of headlines>: the headlines came in the address (public copy of the page, no data file)
@@ -103,9 +126,9 @@ body { font-family: 'Paperlogy', 'Noto Sans KR', 'Malgun Gothic', sans-serif; co
     } catch (e) { }
   }
   layout();
-  window.onresize = function () { layout(); if (news.length) build(); };
+  window.onresize = function () { layout(); rebuildIfChanged(); };
   // the font may arrive after the first layout: measure again once it is in
-  setTimeout(function () { layout(); if (news.length) build(); }, 1500);
+  setTimeout(function () { layout(); rebuildIfChanged(); }, 1500);
   load(); setInterval(load, 10 * 60 * 1000);
 })();
 </script>
