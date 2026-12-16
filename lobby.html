@@ -81,8 +81,8 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 .logo { position: absolute; right: 64px; top: 46px; width: 380px; height: auto; }
 .clock { position: absolute; left: 100px; top: 150px; font-weight: 800; line-height: 1; white-space: nowrap; }
 .clock .hm { font-size: 200px; letter-spacing: -4px; }
-.clock .col { display: inline-block; margin: 0 14px 0 6px; position: relative; top: -10px; font-size: 200px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
-.clock .ss { display: inline-block; font-size: 100px; color: #ffc233; margin-left: 28px; letter-spacing: -2px; }
+.clock .col { display: inline-block; will-change: opacity; margin: 0 14px 0 6px; position: relative; top: -10px; font-size: 200px; -webkit-animation: blink 1s steps(1) infinite; animation: blink 1s steps(1) infinite; }
+.clock .ss { display: inline-block; will-change: transform, opacity; font-size: 100px; color: #ffc233; margin-left: 28px; letter-spacing: -2px; }
 .clock .ss.tick { -webkit-animation: tick .45s ease-out; animation: tick .45s ease-out; }
 @-webkit-keyframes blink { 50% { opacity: .35; } }
 @keyframes blink { 50% { opacity: .35; } }
@@ -91,13 +91,17 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 .date { position: absolute; left: 106px; top: 385px; font-size: 60px; font-weight: 600; color: #f2f2f2; }
 .hello { position: absolute; left: 104px; top: 520px; font-size: 92px; font-weight: 600; color: #d6d0ff; line-height: 1.22; letter-spacing: -2px; white-space: nowrap; opacity: 0; -webkit-transition: opacity .9s; transition: opacity .9s; }
 /* welcome text: white, a soft champagne-gold light band passes over it now and then */
-.hello .t { color: #ffffff; background: -webkit-linear-gradient(left, #ffffff 0%, #ffffff 43%, #f6e2b0 47%, #ffcf6a 50%, #f6e2b0 53%, #ffffff 57%, #ffffff 100%); background: linear-gradient(100deg, #ffffff 0%, #ffffff 43%, #f6e2b0 47%, #ffcf6a 50%, #f6e2b0 53%, #ffffff 57%, #ffffff 100%);
-  background-size: 300% 100%; background-position: 120% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  -webkit-animation: sheen 7s ease-in-out infinite; animation: sheen 7s ease-in-out infinite; }
+/* welcome text: white; now and then a champagne-gold copy over it glows up and fades (opacity only, on the GPU).
+   It used to sweep a light band by animating background-position, which repainted the big text every frame (2026-12-16). */
+.hello .t { color: #ffffff; position: relative; }
+.hello .t:after { content: attr(data-t); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; opacity: 0;
+  background: -webkit-linear-gradient(left, #fff4d6 0%, #f6e2b0 30%, #ffcf6a 55%, #f6e2b0 80%, #fff4d6 100%); background: linear-gradient(100deg, #fff4d6 0%, #f6e2b0 30%, #ffcf6a 55%, #f6e2b0 80%, #fff4d6 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; will-change: opacity;
+  -webkit-animation: glow 7s ease-in-out infinite; animation: glow 7s ease-in-out infinite; }
 .hello #h1 { font-weight: 800; display: block; }
 .hello #h2 { font-weight: 600; display: inline-block; }
-@-webkit-keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
-@keyframes sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+@-webkit-keyframes glow { 0% { opacity: 0; } 25% { opacity: .9; } 55%, 100% { opacity: 0; } }
+@keyframes glow { 0% { opacity: 0; } 25% { opacity: .9; } 55%, 100% { opacity: 0; } }
 #pt { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; pointer-events: none; }
 #stage { opacity: 0; -webkit-transition: opacity .8s; transition: opacity .8s; }   /* dark from the first frame (it used to show for a moment and fade to black before fading in: a flash) */
 
@@ -117,6 +121,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 .card.empty .what { color: #9aa0ad; font-weight: 600; font-size: 40px; }
 /* ?still=1 : the page as a still picture (sent as an image to a screen that cannot open this PC's pages): no clock */
 .still .clock { display: none; } .still .date { top: 196px; font-size: 68px; } .still .hello { top: 340px; }
+.still .hello .t:after { display: none; }
 .still .hello .t { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #ffffff; color: #ffffff; -webkit-animation: none; animation: none; }</style>
 </head>
 <body>
@@ -126,7 +131,7 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 <img class="logo in d1" src="img/slogan.png" alt="">
 <div class="clock in d1"><span class="hm" id="hh">--</span><span class="col">:</span><span class="hm" id="mm">--</span><span class="ss" id="ss">--</span></div>
 <div class="date in d2" id="date"></div>
-<div class="hello" id="hello"><div id="h1" class="t">한국표준협회</div><span id="h2" class="t">방문을 환영합니다</span></div><canvas id="pt" width="10" height="10"></canvas>
+<div class="hello" id="hello"><div id="h1" class="t" data-t="한국표준협회">한국표준협회</div><span id="h2" class="t" data-t="방문을 환영합니다">방문을 환영합니다</span></div><canvas id="pt" width="10" height="10"></canvas>
 
 <div class="today in d2"><div id="cards"></div></div></div>
 
@@ -225,14 +230,17 @@ body { background: #0b0a1a; color: #fff; font-family: 'Paperlogy', 'Noto Sans KR
 
   function tick() {
     var now = nowKst(), s = now.getUTCSeconds();
-    $('hh').innerHTML = pad(now.getUTCHours()); $('mm').innerHTML = pad(now.getUTCMinutes());
+    put('hh', pad(now.getUTCHours())); put('mm', pad(now.getUTCMinutes()));
     if (s !== lastS) {
       var ss = $('ss'); ss.innerHTML = pad(s); ss.className = 'ss'; void ss.offsetWidth; ss.className = 'ss tick';
       if (s === 0) render();
       lastS = s;
     }
-    $('date').innerHTML = now.getUTCFullYear() + '. ' + (now.getUTCMonth() + 1) + '. ' + now.getUTCDate() + '. (' + DAYS[now.getUTCDay()] + ')';
+    put('date', now.getUTCFullYear() + '. ' + (now.getUTCMonth() + 1) + '. ' + now.getUTCDate() + '. (' + DAYS[now.getUTCDay()] + ')');
   }
+  // write a clock / date field only when its text changed: rewriting the same text 4 times a second repainted it every time
+  var shown = {};
+  function put(id, s) { if (shown[id] === s) return; shown[id] = s; $(id).innerHTML = s; }
 
   function demo() {
     return { rooms: [
