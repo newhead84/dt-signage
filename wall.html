@@ -63,10 +63,10 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     if (first) load(); else { fade(0, 0.9); setTimeout(load, 1000); }
   }
   // ?rot=<minutes> : plain rule without data in the address (B1 lounge, opened from this PC): every look in turn,
-  // one every that many minutes, no peak hours. The lounge box (RAM 0.8G) gets the three light looks only
-  // (2026-12-25: basic and 3-neon dropped the most frames); &looks=a,b,c names another list.
+  // one every that many minutes, no peak hours. All five looks take turns (2026-12-25: the owner keeps basic and
+  // 3-neon in the turn although they are the heavier ones); &looks=a,b,c names another list.
   var RM = +((/[?&]rot=(\d+)/.exec(S) || [])[1] || 0);
-  var LK = ((/[?&]looks=([\w.,\-]+)/.exec(S) || [])[1] || '1-line,2-editorial,5-blocks').split(',');
+  var LK = ((/[?&]looks=([\w.,\-]+)/.exec(S) || [])[1] || 'basic,1-line,2-editorial,3-neon,5-blocks').split(',');
   if (RM && !(INL && INL.rot)) { INL = INL || {}; INL.rot = { enabled: true, templates: LK, fixed: '', peak: [], minutes: RM }; }
   // The server clock is asked once every 5 minutes (was every 20 s: about 2,600 requests a day from one box);
   // in between the time is this box's clock plus the difference seen at the last answer.
