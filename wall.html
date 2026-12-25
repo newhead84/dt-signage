@@ -63,22 +63,31 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     if (first) load(); else { fade(0, 0.9); setTimeout(load, 1000); }
   }
   // ?rot=<minutes> : plain rule without data in the address (B1 lounge, opened from this PC): every look in turn,
-  // one every that many minutes, no peak hours
+  // one every that many minutes, no peak hours. The lounge box (RAM 0.8G) gets the three light looks only
+  // (2026-12-25: basic and 3-neon dropped the most frames); &looks=a,b,c names another list.
   var RM = +((/[?&]rot=(\d+)/.exec(S) || [])[1] || 0);
-  if (RM && !(INL && INL.rot)) { INL = INL || {}; INL.rot = { enabled: true, templates: ['basic', '1-line', '2-editorial', '3-neon', '5-blocks'], fixed: '', peak: [], minutes: RM }; }
+  var LK = ((/[?&]looks=([\w.,\-]+)/.exec(S) || [])[1] || '1-line,2-editorial,5-blocks').split(',');
+  if (RM && !(INL && INL.rot)) { INL = INL || {}; INL.rot = { enabled: true, templates: LK, fixed: '', peak: [], minutes: RM }; }
+  // The server clock is asked once every 5 minutes (was every 20 s: about 2,600 requests a day from one box);
+  // in between the time is this box's clock plus the difference seen at the last answer.
+  var OFF = null, asked = 0;
+  function now9() { return new Date(new Date().getTime() + (OFF || 0) + 9 * 3600000); }
   function check() {
-    var k0 = new Date(new Date().getTime() + 9 * 3600000);
     if (!INL || !INL.rot) { put('basic'); return; }
+    var t0 = new Date().getTime();
+    if (OFF !== null && t0 - asked < 300000 && t0 >= asked) { put(want(INL.rot, now9())); return; }
+    asked = t0;
     try {
       var x = new XMLHttpRequest();
-      x.open('HEAD', location.pathname + '?t=' + new Date().getTime(), true);
+      x.open('HEAD', location.pathname + '?t=' + t0, true);
       x.onreadystatechange = function () {
         if (x.readyState !== 4) return;
         var d = Date.parse(x.getResponseHeader('Date') || '');
-        put(want(INL.rot, isNaN(d) ? k0 : new Date(d + 9 * 3600000)));
+        if (!isNaN(d)) OFF = d - new Date().getTime(); else if (OFF === null) asked = 0;   // no answer yet: ask again at the next check
+        put(want(INL.rot, now9()));
       };
       x.send(null);
-    } catch (e) { put(want(INL.rot, k0)); }
+    } catch (e) { put(want(INL.rot, now9())); }
   }
   check();
   setInterval(check, 20000);
